@@ -15,3 +15,27 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet run --project windows/Epure.Tests -c Release
+
+  # Ouvre l'app, clique partout sur de faux fichiers et range les images dans la branche « rendus-windows ».
+  interface:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet run --project windows/Epure.Rendus -c Release -- rendus
+      - if: always()
+        shell: bash
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          [ -n "$(ls rendus/*.png 2>/dev/null)" ] || exit 0
+          cd rendus && git init -q -b rendus-windows && git add ./*.png
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Images de l'interface Windows, ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}" rendus-windows

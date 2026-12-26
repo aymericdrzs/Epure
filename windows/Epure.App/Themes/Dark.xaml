@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Green" Color="#2FC48D"/>
+    <SolidColorBrush x:Key="GreenText" Color="#5AD6A6"/>
+    <SolidColorBrush x:Key="Fill" Color="#0E8159"/>
+    <SolidColorBrush x:Key="FillHover" Color="#0C724E"/>
+    <SolidColorBrush x:Key="Mint" Color="#3812A874"/>
+    <SolidColorBrush x:Key="Track" Color="#24FFFFFF"/>
+    <SolidColorBrush x:Key="Card" Color="#12FFFFFF"/>
+    <SolidColorBrush x:Key="Edge" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="Warn" Color="#FFB35C"/>
+    <SolidColorBrush x:Key="Background" Color="#1E201F"/>
+    <SolidColorBrush x:Key="Text" Color="#F2F4F3"/>
+    <SolidColorBrush x:Key="Muted" Color="#ABB2AF"/>
+    <SolidColorBrush x:Key="Faint" Color="#7E8582"/>
+    <SolidColorBrush x:Key="Field" Color="#2A2D2B"/>
+    <SolidColorBrush x:Key="FieldEdge" Color="#4A504D"/>
+    <SolidColorBrush x:Key="ButtonFill" Color="#303432"/>
+    <SolidColorBrush x:Key="ButtonHover" Color="#3C413E"/>
+    <Color x:Key="VeilColor">#2612A874</Color>
+    <Color x:Key="VeilEndColor">#0012A874</Color>
+</ResourceDictionary>

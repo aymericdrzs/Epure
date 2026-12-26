@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Epure.Rendus</RootNamespace>
+    <StartupObject>Epure.Rendus.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Epure.App/Epure.App.csproj" />
+  </ItemGroup>
+</Project>
