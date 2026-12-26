@@ -69,6 +69,23 @@ jobs:
           name: images-essai-${{ matrix.compact }}
           path: rendus
 
+  # Un nom « essai-windows-… » posé sur un envoi publie le fichier, seulement si tout passe.
+  publier:
+    needs: [tests, interface, fichier-unique]
+    if: startsWith(github.ref, 'refs/tags/essai-windows-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: epure-essai
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Epure-essai.exe --verify-tag --prerelease --title "Épure pour Windows, essai ${GITHUB_REF_NAME##*-}" --notes-file windows/ESSAI.md
+
   # Range les images dans la branche « rendus-windows », visibles sans compte.
   images:
     needs: [interface, fichier-unique]

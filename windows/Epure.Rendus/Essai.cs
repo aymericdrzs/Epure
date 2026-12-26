@@ -66,7 +66,7 @@ internal static class Essai
     {
         app.CloseMainWindow();
         if (!app.WaitForExit(8000)) { app.Kill(); Check(false, "l'app reste ouverte après fermeture"); }
-        Check(Process.GetProcessesByName(app.ProcessName).Length == 0, "rien ne reste en arrière-plan");
+        Check(Process.GetProcessesByName("Epure-essai").Length == 0, "rien ne reste en arrière-plan");
     }
 
     public static void Run(string exe, string images)
