@@ -1,21 +1,31 @@
 # Épure pour Windows (en cours)
 
-Pas encore d'application à installer : ce dossier contient le moteur, sans interface.
+L'app s'ouvre et range déjà, mais elle n'a pas encore d'installateur ni été essayée sur un vrai PC.
+
+| Accueil | Rangement | Doublons |
+|---|---|---|
+| ![Accueil](../docs/windows/accueil-clair.png) | ![Rangement](../docs/windows/ranger-etudes-sombre.png) | ![Doublons](../docs/windows/doublons-clair.png) |
 
 | Étape | État |
 |---|---|
 | 1. Rangement, profils, doublons | fait, testé sur les machines Windows de GitHub |
-| 2. Interface | à faire |
+| 2. Interface : accueil, rangement, disque et doublons | fait, testée par clics sur GitHub |
 | 3. Nettoyage des caches et fichiers temporaires | à faire |
 | 4. Désinstallation des logiciels et de leurs restes | à faire |
 | 5. Installateur | à faire |
 
 - `Epure.Core` : le moteur (C#, .NET 10), sans dépendance
-- `Epure.Tests` : les tests, sur des dossiers factices
+- `Epure.App` : l'app (WPF), une seule fenêtre, clair et sombre
+- `Epure.Tests` : les tests du moteur, sur des dossiers factices
+- `Epure.Rendus` : ouvre l'app, clique partout sur de faux fichiers, vérifie le disque et photographie chaque écran
 
 ```
+dotnet run --project windows/Epure.App
 dotnet run --project windows/Epure.Tests
+dotnet run --project windows/Epure.Rendus -- rendus
 ```
+
+À chaque envoi, GitHub range les images de tous les écrans dans la branche `rendus-windows`.
 
 ## Même rangement que sur Mac
 

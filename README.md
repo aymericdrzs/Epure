@@ -91,7 +91,7 @@ Le menu Rangement > Analyser un disque dur montre ce que contient un disque exte
 
 ## Version Windows
 
-En cours d'écriture, sans application à installer pour l'instant : voir [windows](windows/README.md).
+En cours d'écriture : le rangement et les doublons fonctionnent, sans installateur pour l'instant. Voir [windows](windows/README.md).
 
 ## Développement
 
