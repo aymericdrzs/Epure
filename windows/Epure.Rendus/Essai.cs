@@ -32,9 +32,12 @@ internal static class Essai
     private static void Click(string text, string end = "")
     {
         AutomationElement? b = null;
-        if (!Until(() => (b = Find(ControlType.Button, n => end.Length > 0 ? n.StartsWith(text) && n.EndsWith(end) : n == text)) != null)) { Check(false, $"bouton « {text} » introuvable"); return; }
+        if (!Until(() => (b = Find(ControlType.Button, n => end.Length > 0 ? n.StartsWith(text) && n.EndsWith(end) : n == text)) != null)) { var seen = window.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button)).Cast<AutomationElement>().Select(e => e.Current.Name); throw new InvalidOperationException($"bouton « {text} » introuvable parmi {string.Join(" | ", seen)}"); }
         ((InvokePattern)b!.GetCurrentPattern(InvokePattern.Pattern)).Invoke(); Thread.Sleep(300);
     }
+
+    /// <summary>Une app oubliée ouverte bloquerait la machine de test.</summary>
+    internal static void Kill() { try { if (app is { HasExited: false }) app.Kill(); } catch (InvalidOperationException) { } }
 
     private static double Launch(string exe)
     {
@@ -116,8 +119,9 @@ internal static class Essai
     [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr o);
 
     /// <summary>Photo de l'écran à l'endroit de la fenêtre : ce qu'on voit vraiment, barre de titre comprise.</summary>
-    private static void Photo(string name)
+    internal static void Photo(string name)
     {
+        if (window == null) return;
         Thread.Sleep(700); var r = window.Current.BoundingRectangle; int w = (int)r.Width, h = (int)r.Height;
         IntPtr screen = GetDC(0), dc = CreateCompatibleDC(screen), bitmap = CreateCompatibleBitmap(screen, w, h), old = SelectObject(dc, bitmap);
         BitBlt(dc, 0, 0, w, h, screen, (int)r.X, (int)r.Y, 0x40CC0020); SelectObject(dc, old);

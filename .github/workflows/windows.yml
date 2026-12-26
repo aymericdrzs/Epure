@@ -5,10 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   tests:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -16,39 +19,71 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet run --project windows/Epure.Tests -c Release
 
-  # Ouvre l'app, clique partout sur de faux fichiers et range les images dans la branche « rendus-windows ».
+  # Ouvre l'app, clique partout sur de faux fichiers et photographie chaque écran.
   interface:
     runs-on: windows-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
       - run: dotnet run --project windows/Epure.Rendus -c Release -- rendus
-      # Le fichier unique remis pour les essais, lancé depuis une fausse clé USB au format exFAT.
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: images-interface
+          path: rendus
+
+  # Le fichier unique remis pour les essais, lancé depuis une fausse clé USB au format exFAT.
+  fichier-unique:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        compact: ['false', 'true']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
       - shell: pwsh
         run: |
-          foreach ($z in 'false', 'true') {
-            dotnet publish windows/Epure.App -c Release -p:Essai=true -p:EnableCompressionInSingleFile=$z -o "essai-$z" -v q --nologo
-            if ($LASTEXITCODE) { exit 1 }
-            $made = Get-ChildItem "essai-$z" -Recurse -File
-            if ($made.Count -ne 1) { Write-Output "::error title=Fichier unique::plusieurs fichiers produits : $($made.Name -join ', ')"; exit 1 }
-          }
-          $null = "create vdisk file=""$env:RUNNER_TEMP\cle.vhd"" maximum=1500 type=expandable", "attach vdisk", "convert mbr", "create partition primary size=1300", "format fs=exfat label=CLE quick", "assign letter=U", "create partition primary", "format fs=ntfs label=""Google Drive"" quick", "assign letter=V" | diskpart
-          foreach ($z in 'false', 'true') {
-            Copy-Item "essai-$z/Epure.exe" U:\Epure-essai.exe -Force
-            dotnet run --project windows/Epure.Rendus -c Release -- essai U:\Epure-essai.exe rendus
-            if ($LASTEXITCODE) { $bad = 1 }
-          }
-          exit [int]$bad
+          dotnet publish windows/Epure.App -c Release -p:Essai=true -p:EnableCompressionInSingleFile=${{ matrix.compact }} -o essai -v q --nologo
+          if ($LASTEXITCODE) { exit 1 }
+          $made = Get-ChildItem essai -Recurse -File
+          if ($made.Count -ne 1) { Write-Output "::error title=Fichier unique::plusieurs fichiers produits : $($made.Name -join ', ')"; exit 1 }
+          dotnet build windows/Epure.Rendus -c Release -v q --nologo
+      - shell: pwsh
+        timeout-minutes: 1
+        run: |
+          "create vdisk file=""$env:RUNNER_TEMP\cle.vhd"" maximum=1500 type=expandable", "attach vdisk", "convert mbr", "create partition primary size=1300", "format fs=exfat label=CLE quick", "assign letter=U", "create partition primary", "format fs=ntfs label=""Google Drive"" quick", "assign letter=V" | diskpart
+          if (-not (Test-Path U:\) -or -not (Test-Path V:\)) { Write-Output "::error title=Fichier unique::fausse clé USB impossible à créer"; exit 1 }
+          Copy-Item essai/Epure.exe U:\Epure-essai.exe
+      - timeout-minutes: 4
+        run: dotnet run --project windows/Epure.Rendus -c Release --no-build -- essai U:\Epure-essai.exe rendus
       - if: always()
-        shell: bash
-        env:
+        uses: actions/upload-artifact@v6
+        with:
+          name: images-essai-${{ matrix.compact }}
+          path: rendus
+
+  # Range les images dans la branche « rendus-windows », visibles sans compte.
+  images:
+    needs: [interface, fichier-unique]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: images-*
+          path: rendus
+          merge-multiple: true
+      - env:
           JETON: ${{ github.token }}
         run: |
           [ -n "$(ls rendus/*.png 2>/dev/null)" ] || exit 0

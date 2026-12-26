@@ -28,7 +28,7 @@ internal static class Program
         if (args is ["essai", var exe, var images])
         {
             output = Path.GetFullPath(images); Directory.CreateDirectory(output);
-            var t = new Thread(() => { try { Essai.Run(exe, output); } catch (Exception e) { Check(false, $"arrêt inattendu : {e.GetType().Name} : {e.Message} {Where(e)}"); } });
+            var t = new Thread(() => { try { Essai.Run(exe, output); } catch (Exception e) { Check(false, $"arrêt inattendu : {e.GetType().Name} : {e.Message} {Where(e)}"); Essai.Photo("essai-arret"); } finally { Essai.Kill(); } });
             t.SetApartmentState(ApartmentState.MTA); t.Start(); t.Join();
             return Finish("Fichier unique");
         }
