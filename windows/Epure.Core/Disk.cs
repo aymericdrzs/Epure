@@ -56,6 +56,11 @@ public static class Disk
         return !h.IsInvalid && GetFileInformationByHandle(h, out var i) && i.Links > 1 ? (i.Volume, (ulong)i.IndexHigh << 32 | i.IndexLow) : null;
     }
 
+    private static readonly string? Self = Environment.ProcessPath is { } p ? Real(p) : null;
+    /// <summary>L'app en cours, ou un dossier qui la contient : la déplacer pendant qu'elle tourne la casserait.</summary>
+    public static bool IsRunning(string p)
+        => Self != null && Real(p) is { } r && (Self.Equals(r, StringComparison.OrdinalIgnoreCase) || Self.StartsWith(r + "\\", StringComparison.OrdinalIgnoreCase));
+
     public static bool IsLink(FileSystemInfo i)
     {
         try { return (i.Attributes & FileAttributes.ReparsePoint) != 0 && i.LinkTarget != null; }

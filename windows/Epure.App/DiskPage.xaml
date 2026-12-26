@@ -1,7 +1,7 @@
 <UserControl x:Class="Epure.Ui.DiskPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="clr-namespace:Epure.Ui">
     <Grid Margin="22,16,14,20">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <Button x:Name="Back" Style="{StaticResource Link}" HorizontalAlignment="Left" VerticalAlignment="Top" Click="OnHome">
+        <Button x:Name="Back" Style="{StaticResource Link}" HorizontalAlignment="Left" VerticalAlignment="Top" Click="OnHome" AutomationProperties.Name="Accueil">
             <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE76B;" FontFamily="{StaticResource Symbols}" FontSize="10" VerticalAlignment="Center" Margin="0,1,6,0"/><TextBlock Text="Accueil"/></StackPanel>
         </Button>
         <StackPanel Margin="110,0">

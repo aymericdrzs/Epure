@@ -59,7 +59,7 @@ public static class Sorter
         var all = new List<Entry>();
         foreach (var i in new DirectoryInfo(root).EnumerateFileSystemInfos())
         {
-            if (Hidden(i) || Disk.IsLink(i)) continue;
+            if (Hidden(i) || Disk.IsLink(i) || Disk.IsRunning(i.FullName)) continue;
             string name = Names.Nfc(i.Name), low = Names.Low(i.Name), ext = Names.Ext(name);
             if (ext is "lnk" or "url" || R.Partial.Contains(ext)) continue;                  // raccourci, ou téléchargement en cours
             var folder = i is DirectoryInfo && !R.PackageExts.Contains(ext);

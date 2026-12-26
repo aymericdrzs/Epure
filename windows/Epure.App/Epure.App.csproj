@@ -10,5 +10,13 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NeutralLanguage>fr</NeutralLanguage>
   </PropertyGroup>
+  <!-- Un seul fichier, sans rien à installer : dotnet publish -p:Essai=true -->
+  <PropertyGroup Condition="'$(Essai)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Epure.Core/Epure.Core.csproj" /></ItemGroup>
 </Project>

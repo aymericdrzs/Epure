@@ -15,7 +15,7 @@ namespace Epure.Rendus;
 /// <summary>Se sert de l'app comme une personne, sur de faux fichiers : clique, vérifie sur le disque, photographie chaque écran.</summary>
 internal static class Program
 {
-    private static readonly bool OnGitHub = Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true";
+    internal static readonly bool OnGitHub = Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true";
     private static int failures, count;
     private static string output = "";
     private static App app = null!;
@@ -25,6 +25,13 @@ internal static class Program
     private static int Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
+        if (args is ["essai", var exe, var images])
+        {
+            output = Path.GetFullPath(images); Directory.CreateDirectory(output);
+            var t = new Thread(() => { try { Essai.Run(exe, output); } catch (Exception e) { Check(false, $"arrêt inattendu : {e.GetType().Name} : {e.Message} {Where(e)}"); } });
+            t.SetApartmentState(ApartmentState.MTA); t.Start(); t.Join();
+            return Finish("Fichier unique");
+        }
         output = Path.GetFullPath(args.Length > 0 ? args[0] : "rendus"); Directory.CreateDirectory(output);
         App.Driven = true; App.UseFrench();
         app = new App(); app.InitializeComponent(); app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -34,14 +41,19 @@ internal static class Program
         try { Tour(tmp); }
         catch (Exception e) { Check(false, $"arrêt inattendu : {e.GetType().Name} : {e.Message} {Where(e)}"); Photo("arret"); }
         finally { try { Directory.Delete(tmp, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
+        return Finish("Interface");
+    }
+
+    private static int Finish(string title)
+    {
         Console.WriteLine(failures == 0 ? $"TOUT PASSE ({count} vérifications)" : $"{failures} échec(s) sur {count}");
-        if (OnGitHub) Console.WriteLine($"::notice title=Interface::{count - failures} réussies, {failures} échouées");
+        if (OnGitHub) Console.WriteLine($"::notice title={title}::{count - failures} réussies, {failures} échouées");
         return failures == 0 ? 0 : 1;
     }
 
     private static string Where(Exception e) => string.Join(" < ", (e.ToString().Split('\n')).Where(l => l.Contains(" at Epure")).Take(4).Select(l => l.Trim()));
 
-    private static void Check(bool ok, string what)
+    internal static void Check(bool ok, string what)
     {
         count++; Console.WriteLine((ok ? "ok    " : "ÉCHEC ") + what);
         if (ok) return;
@@ -103,13 +115,13 @@ internal static class Program
 
     // Décor
 
-    private static void Put(string dir, string rel, int size, byte value = 7, string? date = null)
+    internal static void Put(string dir, string rel, int size, byte value = 7, string? date = null)
     {
         var p = Path.Combine(dir, rel.Replace('/', '\\')); Directory.CreateDirectory(Path.GetDirectoryName(p)!);
         var d = new byte[size]; Array.Fill(d, value); File.WriteAllBytes(p, d);
         if (date != null) File.SetLastWriteTime(p, DateTime.Parse(date));
     }
-    private static List<string> Tree(string dir) => [.. Directory.EnumerateFileSystemEntries(dir, "*", SearchOption.AllDirectories).Select(p => p[(dir.Length + 1)..].Replace('\\', '/')).Order(StringComparer.Ordinal)];
+    internal static List<string> Tree(string dir) => [.. Directory.EnumerateFileSystemEntries(dir, "*", SearchOption.AllDirectories).Select(p => p[(dir.Length + 1)..].Replace('\\', '/')).Order(StringComparer.Ordinal)];
 
     private static void Tour(string tmp)
     {

@@ -106,6 +106,7 @@ public sealed class DiskScan
     /// <summary>Projet, application ou carte photo : on n'en retire jamais un fichier isolé.</summary>
     public bool IsProtected(string path)
     {
+        if (Disk.IsRunning(path)) return true;
         var dir = Path.GetDirectoryName(path)!;
         if (dir.Length <= root.Length) return false;
         if (Card.IsMatch("/" + Names.Nfc(Rel(dir)).Replace('\\', '/') + "/")) return true;
