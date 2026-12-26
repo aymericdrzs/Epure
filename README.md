@@ -89,6 +89,10 @@ Le menu Rangement > Analyser un disque dur montre ce que contient un disque exte
 - Les copies sont mises de côté dans « _À vérifier/Doublons », sur le même disque ; rien n'est supprimé et tout peut être remis en place
 - Les projets (Premiere, InDesign, After Effects…), les applications et les cartes photo (DCIM, « Fournée »…) ne sont jamais touchés
 
+## Version Windows
+
+En cours d'écriture, sans application à installer pour l'instant : voir [windows](windows/README.md).
+
 ## Développement
 
 ```bash
