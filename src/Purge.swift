@@ -1,27 +1,29 @@
 import Foundation
 
 enum PurgeKind: Int, CaseIterable {
-    case copy, extracted, installer, leftover, forgotten, app, manual
+    case copy, extracted, installer, leftover, forgotten, app, usedApp
     var title: String {
         ["Déjà présents ailleurs", "Archives déjà décompressées", "Installateurs et applications",
          "Restes de téléchargements", "Pas rouverts depuis 6 mois",
-         "Pas ouvertes depuis 3 mois", "À désinstaller autrement"][rawValue]
+         "Pas ouvertes depuis 3 mois", "Autres applications"][rawValue]
     }
-    var symbol: String { ["doc.on.doc", "archivebox", "shippingbox", "xmark.bin", "clock", "app.dashed", "hand.raised"][rawValue] }
+    var symbol: String { ["doc.on.doc", "archivebox", "shippingbox", "xmark.bin", "clock", "app.dashed", "app"][rawValue] }
     /// Vérifié octet par octet, donc coché d'avance. Le reste n'est qu'une probabilité.
     var proven: Bool { self == .copy || self == .extracted }
-    /// Seulement signalé : Épure ne peut pas le retirer proprement.
-    var selectable: Bool { self != .manual }
+    /// Une case pour toute la catégorie : pas pour les apps qui servent encore.
+    var bulk: Bool { self != .usedApp }
 }
 
 /// Un élément de Téléchargements dont on peut sans doute se passer.
 final class Purgeable {
     let kind: PurgeKind, path: String, reason: String, size: UInt64, isFolder: Bool
     var selected: Bool
+    /// Seulement signalé : Épure ne peut pas le retirer proprement, `reason` dit comment faire.
+    let locked: Bool
     /// Ce qui doit être resté identique pour que la proposition soit encore valable.
     let own: [Stamp], twins: [Stamp]
-    init(_ k: PurgeKind, _ p: String, _ r: String, _ s: UInt64, folder: Bool, own: [Stamp], twins: [Stamp] = []) {
-        kind = k; path = p; reason = r; size = s; isFolder = folder; self.own = own; self.twins = twins; selected = k.proven
+    init(_ k: PurgeKind, _ p: String, _ r: String, _ s: UInt64, folder: Bool, own: [Stamp], twins: [Stamp] = [], locked: Bool = false) {
+        kind = k; path = p; reason = r; size = s; isFolder = folder; self.own = own; self.twins = twins; self.locked = locked; selected = k.proven && !locked
     }
 }
 

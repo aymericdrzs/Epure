@@ -122,7 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     private let sortHomeButton = NSButton(title: "Ranger Téléchargements", target: nil, action: nil)
     private let diskHomeButton = NSButton(title: "Analyser un disque", target: nil, action: nil)
     private let purgeHomeButton = NSButton(title: "Épurer Téléchargements", target: nil, action: nil)
-    private let appsHomeButton = NSButton(title: "Applications peu utilisées", target: nil, action: nil)
+    private let appsHomeButton = NSButton(title: "Toutes les applications", target: nil, action: nil)
     private let settingsButton = NSButton(title: "Ouvrir les réglages", target: nil, action: nil)
     private var welcome: NSStackView!
 
@@ -187,7 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         sort.addItem(autoItem)
         sort.addItem(.separator())
         sort.addItem(withTitle: "Épurer Téléchargements…", action: #selector(openPurge), keyEquivalent: "e").target = self
-        sort.addItem(withTitle: "Applications peu utilisées…", action: #selector(openUnused), keyEquivalent: "u").target = self
+        sort.addItem(withTitle: "Toutes les applications…", action: #selector(openUnused), keyEquivalent: "u").target = self
         sort.addItem(withTitle: "Analyser un disque dur…", action: #selector(openDisk), keyEquivalent: "d").target = self
         sortItem.submenu = sort; main.addItem(sortItem)
         NSApp.mainMenu = main

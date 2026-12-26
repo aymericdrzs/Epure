@@ -4,12 +4,14 @@ private final class PurgeBlock { let kind: PurgeKind; var items: [Purgeable]; in
 
 /// Ce qui change d'une liste à l'autre : textes et analyse.
 struct PurgeMode {
-    let title: String, hint: String, empty: String, searching: String, unit: String, note: String
+    let title: String, hint: ([Purgeable]) -> String, empty: String, searching: String, unit: String, note: String
     /// Appelé hors de l'interface.
     let make: () -> PurgeSource
 
+    private static func total(_ i: [Purgeable]) -> String { octets(i.reduce(0) { $0 + $1.size }) }
+
     static let downloads = PurgeMode(
-        title: "Épurer Téléchargements", hint: "repérés. Seules les copies vérifiées sont cochées d’avance.",
+        title: "Épurer Téléchargements", hint: { "\(total($0)) repérés. Seules les copies vérifiées sont cochées d’avance." },
         empty: "Rien à épurer : aucun doublon ni installateur inutile.", searching: "Recherche dans vos dossiers…", unit: "élément",
         note: "Si un projet Premiere ou InDesign utilise un de ces fichiers, il faudra le relier à l’autre exemplaire.") {
         let s = PurgeScan(downloads: FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0].path, shelves: SorterWindow.savedShelves, apps: installedApps())
@@ -19,8 +21,10 @@ struct PurgeMode {
         return s
     }
     static let apps = PurgeMode(
-        title: "Applications peu utilisées", hint: "d’applications que vous n’ouvrez plus. Rien n’est coché d’avance.",
-        empty: "Aucune application lourde et inutilisée.", searching: "Lecture des applications…", unit: "application",
+        title: "Applications", hint: { all in
+            "\(all.count) applications, \(total(all)), dont \(total(all.filter { $0.kind == .app })) pas ouvertes depuis 3 mois."
+        },
+        empty: "Aucune application trouvée.", searching: "Lecture des applications…", unit: "application",
         note: "Vos documents ne sont pas touchés. Les réglages de ces apps restent sur le Mac : l’analyse principale les proposera ensuite comme résidus. Pour une app payante, vérifiez que vous pourrez la réinstaller.") {
         let s = AppScan(); s.readContainers = hasFullDiskAccess(); return s
     }
@@ -114,7 +118,7 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
         let idle = timer == nil && !trashing, all = blocks.flatMap { $0.items }, c = chosen
         if idle {
             subtitle.stringValue = !scanned ? "Analyse interrompue." : all.isEmpty ? mode.empty
-                : "\(octets(all.reduce(0) { $0 + $1.size })) \(mode.hint)"
+                : mode.hint(all)
         }
         selection.stringValue = c.isEmpty ? "Rien de coché" : "\(c.count) coché\(c.count > 1 ? "s" : ""), \(octets(c.reduce(0) { $0 + $1.size }))"
         scanButton.isEnabled = idle; trashButton.isEnabled = idle && !c.isEmpty
@@ -125,10 +129,11 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
     @objc private func confirm() {
         let items = chosen
         guard timer == nil, !trashing, !items.isEmpty, let source = scanner else { return }
-        let a = NSAlert(), guesses = items.filter { !$0.kind.proven }.count
+        let a = NSAlert(), guesses = items.filter { !$0.kind.proven }.count, recent = items.filter { $0.kind == .usedApp }.count
         a.messageText = "Mettre \(items.count) \(mode.unit)\(items.count > 1 ? "s" : "") à la corbeille ?"
         a.informativeText = "Vous pourrez les récupérer tant que la corbeille n’est pas vidée. L’espace ne sera libéré qu’à ce moment."
-            + (guesses > 0 && !items.contains { $0.kind == .app } ? "\n\n\(guesses) n’\(guesses > 1 ? "ont" : "a") pas de copie connue sur ce Mac : vérifiez qu’\(guesses > 1 ? "ils ne vous servent" : "il ne vous sert") plus." : "")
+            + (guesses > 0 && !items.contains { $0.kind == .app || $0.kind == .usedApp } ? "\n\n\(guesses) n’\(guesses > 1 ? "ont" : "a") pas de copie connue sur ce Mac : vérifiez qu’\(guesses > 1 ? "ils ne vous servent" : "il ne vous sert") plus." : "")
+            + (recent > 0 ? "\n\n\(recent) \(recent > 1 ? "ont" : "a") servi ou été installée\(recent > 1 ? "s" : "") il y a moins de 3 mois." : "")
             + "\n\n" + mode.note
         a.addButton(withTitle: "Mettre à la corbeille"); a.addButton(withTitle: "Annuler")
         a.beginSheetModal(for: window) { r in
@@ -167,14 +172,14 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
             row.title.stringValue = "\(b.kind.title)  (\(b.items.count))"
             row.icon.image = NSImage(systemSymbolName: b.kind.symbol, accessibilityDescription: nil)
             row.size.stringValue = octets(b.items.reduce(0) { $0 + $1.size })
-            let n = b.items.filter { $0.selected }.count
-            row.check.isHidden = !b.kind.selectable; row.check.allowsMixedState = true; row.check.state = n == 0 ? .off : n == b.items.count ? .on : .mixed
+            let n = b.items.filter { $0.selected }.count, free = b.items.filter { !$0.locked }.count
+            row.check.isHidden = !b.kind.bulk || b.items.allSatisfy { $0.locked }; row.check.allowsMixedState = true; row.check.state = n == 0 ? .off : n == free ? .on : .mixed
             row.check.setAccessibilityLabel("Tout cocher : " + b.kind.title)
         } else if let i = item as? Purgeable {
             row.title.stringValue = (i.path as NSString).lastPathComponent; row.title.toolTip = i.path
             row.detail.stringValue = i.reason; row.detail.toolTip = i.reason
-            row.badge.stringValue = !i.kind.selectable ? "" : i.kind.proven ? "Copie vérifiée" : "À vérifier"
-            row.check.isHidden = !i.kind.selectable
+            row.badge.stringValue = i.locked || i.kind == .usedApp ? "" : i.kind.proven ? "Copie vérifiée" : "À vérifier"
+            row.check.isHidden = i.locked
             row.badge.textColor = i.kind.proven ? .systemGreen : .systemOrange
             row.size.stringValue = octets(i.size); row.check.state = i.selected ? .on : .off
             row.check.setAccessibilityLabel(row.title.stringValue)
@@ -185,7 +190,7 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
         let i = outline.item(atRow: outline.row(for: b))
         if timer == nil && !trashing {
             if let p = i as? Purgeable { p.selected.toggle() }
-            if let k = i as? PurgeBlock { let on = !k.items.allSatisfy { $0.selected }; k.items.forEach { $0.selected = on } }
+            if let k = i as? PurgeBlock { let f = k.items.filter { !$0.locked }, on = !f.allSatisfy { $0.selected }; f.forEach { $0.selected = on } }
         }
         outline.reloadData(forRowIndexes: IndexSet(integersIn: 0..<outline.numberOfRows), columnIndexes: [0]); refresh()
     }

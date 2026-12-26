@@ -62,13 +62,14 @@ Le menu Rangement > Épurer Téléchargements repère ce qui n'a plus de raison 
 
 Tout passe par la corbeille. Juste avant, Épure revérifie que l'autre exemplaire est toujours là. Les fichiers contenus dans un dossier ne sont jamais retirés un par un, pour ne pas casser un projet.
 
-## Applications peu utilisées
+## Applications
 
-Le menu Rangement > Applications peu utilisées liste les apps de plus de 100 Mo, données comprises, que vous n'avez pas ouvertes depuis 3 mois.
+Le menu Rangement > Toutes les applications liste chaque app installée, de la plus lourde à la plus légère, avec sa dernière ouverture et la taille de ses données. Celles qui n'ont pas servi depuis 3 mois sont en tête.
 
 - Rien n'est coché d'avance, et tout passe par la corbeille
-- Sont écartées : les apps de macOS, celles qui tournent en arrière-plan, celles qui servent d'extension à Safari, et les suites dont une app sert encore
-- Les apps Adobe, celles qui ont leur propre désinstalleur ou qui demandent un mot de passe sont seulement signalées, avec la marche à suivre
+- Les apps Adobe, celles qui ont leur propre désinstalleur, qui demandent un mot de passe ou qui sont ouvertes n'ont pas de case à cocher : la marche à suivre est indiquée
+- Les suites à désinstalleur (DaVinci Resolve…) comptent pour une seule ligne
+- Les apps intégrées à macOS ne sont pas listées
 - Les réglages laissés par une app retirée apparaissent ensuite dans les résidus de l'analyse principale
 
 ## Analyser un disque dur
@@ -91,6 +92,6 @@ Le menu Rangement > Analyser un disque dur montre ce que contient un disque exte
 - `src/Sorter.swift` : tri et annulation
 - `src/DiskScan.swift` : analyse de disque et doublons
 - `src/Purge.swift` : épuration de Téléchargements
-- `src/Apps.swift` : applications peu utilisées
+- `src/Apps.swift` : inventaire des applications
 - `src/App.swift`, `src/SorterWindow.swift`, `src/DiskWindow.swift`, `src/PurgeWindow.swift` : interface
 - `icon.swift` : dessin de l'icône
