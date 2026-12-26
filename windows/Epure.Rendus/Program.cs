@@ -205,6 +205,8 @@ internal static class Program
 
         // Petite fenêtre, puis fermeture
         window.Width = window.MinWidth; window.Height = window.MinHeight; Wait(0.3); Photo("accueil-petit"); Click("Ranger Téléchargements"); Until(() => Shows("éléments à ranger")); Click("Modifier ce profil"); Photo("ranger-petit");
+        // Portable 1366 × 768 agrandi à 125 % : il reste 1092 × 566
+        window.Fit(new Size(1092, 566)); Wait(0.3); Check(window.ActualHeight <= 566, $"la fenêtre tient sur un petit écran ({window.ActualHeight:0})"); Photo("ranger-ecran-bas"); Click("Terminer"); Click("Accueil"); Photo("accueil-ecran-bas");
         var closed = false; window.Closed += (_, _) => closed = true; window.Close(); Check(Until(() => closed, 5), "la fenêtre se ferme, rien ne reste en arrière-plan");
     }
 }

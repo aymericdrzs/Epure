@@ -25,8 +25,16 @@ public partial class MainWindow : Window
     {
         this.env = env;
         InitializeComponent();
+        Fit(SystemParameters.WorkArea.Size);
         SourceInitialized += (_, _) => TintTitleBar();
         GoHome();
+    }
+
+    /// <summary>Sur un petit écran, ou agrandi à 150 %, la fenêtre se réduit pour garder sa barre de titre visible.</summary>
+    internal void Fit(Size screen)
+    {
+        MinWidth = Math.Min(MinWidth, screen.Width); MinHeight = Math.Min(MinHeight, screen.Height);
+        Width = Math.Min(Width, screen.Width); Height = Math.Min(Height, screen.Height);
     }
 
     [DllImport("dwmapi.dll")]

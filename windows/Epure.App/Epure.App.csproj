@@ -10,6 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NeutralLanguage>fr</NeutralLanguage>
   </PropertyGroup>
+  <ItemGroup><InternalsVisibleTo Include="Epure.Rendus" /></ItemGroup>
   <!-- Un seul fichier, sans rien à installer : dotnet publish -p:Essai=true -->
   <PropertyGroup Condition="'$(Essai)' == 'true'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

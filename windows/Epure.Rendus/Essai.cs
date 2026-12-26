@@ -36,6 +36,19 @@ internal static class Essai
         ((InvokePattern)b!.GetCurrentPattern(InvokePattern.Pattern)).Invoke(); Thread.Sleep(300);
     }
 
+    private static void Choose(string list, string item)
+    {
+        var l = window.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, list)) ?? throw new InvalidOperationException($"liste « {list} » introuvable");
+        ((ExpandCollapsePattern)l.GetCurrentPattern(ExpandCollapsePattern.Pattern)).Expand(); AutomationElement? i = null; List<string> all = [];
+        if (!Until(() =>
+            {
+                var items = l.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem)).Cast<AutomationElement>().ToList();
+                all = items.ConvertAll(e => e.Current.Name); return (i = items.Find(e => e.Current.Name.StartsWith(item))) != null;
+            }, 6)) throw new InvalidOperationException($"« {item} » absent de {string.Join(" | ", all)}");
+        ((SelectionItemPattern)i!.GetCurrentPattern(SelectionItemPattern.Pattern)).Select(); Thread.Sleep(300);
+        try { ((ExpandCollapsePattern)l.GetCurrentPattern(ExpandCollapsePattern.Pattern)).Collapse(); } catch (Exception e) when (e is InvalidOperationException or ElementNotEnabledException or ElementNotAvailableException) { }
+    }
+
     /// <summary>Une app oubliée ouverte bloquerait la machine de test.</summary>
     internal static void Kill() { try { if (app is { HasExited: false }) app.Kill(); } catch (InvalidOperationException) { } }
 
@@ -46,6 +59,7 @@ internal static class Essai
         if (!Until(() => { app.Refresh(); return app.HasExited || app.MainWindowHandle != 0; }, 40) || app.HasExited) throw new InvalidOperationException("l'app ne s'ouvre pas");
         var seconds = clock.Elapsed.TotalSeconds; window = AutomationElement.FromHandle(app.MainWindowHandle);
         Check(Shows("Que voulez-vous faire"), $"accueil affiché depuis {Path.GetPathRoot(exe)}");
+        Check(window.Current.BoundingRectangle.Top >= SystemParameters.WorkArea.Top, $"barre de titre visible (haut de la fenêtre à {window.Current.BoundingRectangle.Top:0})");
         return seconds;
     }
     private static void Close()
@@ -73,22 +87,19 @@ internal static class Essai
         Check(idle < 1, $"au repos : {idle:0.0} % d'un processeur");
         Sort(downloads); Photo("essai-ranger"); Undo(downloads);
 
-        Click("Accueil"); Click("Disque dur. Voir son contenu, ses doublons, et le ranger"); Check(Shows("CLE (U:)"), "la clé exFAT est proposée"); Click("Analyser"); Check(Shows("Par type"), "contenu de la clé");
+        Click("Accueil"); Click("Disque dur. Voir son contenu, ses doublons, et le ranger"); Choose("Disque ou dossier", "CLE (U:)"); Check(Shows("CLE (U:)"), "la clé exFAT est proposée"); Click("Analyser"); Check(Shows("Par type"), "contenu de la clé");
         var full = Tree(key); Click("Chercher les doublons"); Click("Mettre 1 doublon de côté"); Click("Mettre de côté"); Check(Shows("1 doublon mis de côté"), "doublon mis de côté");
         Check(File.Exists(Path.Combine(key, "_À vérifier", "Doublons", "a supprimer", "vacances.mp4")), "déplacé sur la clé"); Click("OK"); Photo("essai-disque");
         Click("Remettre les doublons"); Click("Remettre en place"); Check(Shows("Doublons remis en place"), "doublon remis"); Click("OK"); Check(Tree(key).SequenceEqual(full), "clé revenue à l'identique"); Close();
 
         // Depuis Téléchargements, comme après un téléchargement : l'app ne doit pas se ranger elle-même
         var here = Path.Combine(downloads, Path.GetFileName(exe)); File.Copy(exe, here, true); var second = Launch(here);
-        Sort(downloads); Check(File.Exists(here), "l'app reste à sa place"); Undo(downloads); Click("Accueil"); Click("Disque dur. Voir son contenu, ses doublons, et le ranger"); Check(Shows("CLE (U:)"), "et continue de marcher"); Close();
+        Sort(downloads); Check(File.Exists(here), "l'app reste à sa place"); Undo(downloads); Click("Accueil"); Click("Disque dur. Voir son contenu, ses doublons, et le ranger"); Choose("Disque ou dossier", "CLE (U:)"); Check(Shows("Prêt à analyser"), "et continue de marcher"); Close();
 
         // Erreur imprévue : son dossier de réglages est impossible à créer
         var data = Path.GetDirectoryName(ProfileStore.DefaultPath)!; if (Directory.Exists(data)) Directory.Delete(data, true);
         File.WriteAllText(data, ""); Launch(here); Click("Ranger Téléchargements");
-        var list = window.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Profil de rangement")); Shows("à ranger");
-        ((ExpandCollapsePattern)list.GetCurrentPattern(ExpandCollapsePattern.Pattern)).Expand(); Thread.Sleep(500);
-        var item = list.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem)).Cast<AutomationElement>().First(e => e.Current.Name.StartsWith("Études"));
-        ((SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+        Shows("à ranger"); Choose("Profil de rangement", "Études");
         var told = Until(() => Find(ControlType.Text, n => n.Contains("a rencontré un problème")) != null); Check(told, "une erreur imprévue s'explique");
         if (told) { Console.WriteLine($"::notice title=Message d'erreur::{Find(ControlType.Text, n => n.Contains("a rencontré un problème"))!.Current.Name.Replace("\r", "").Replace("\n", "%0A")}"); Photo("essai-erreur"); Click("OK"); }
         Check(app.WaitForExit(8000), "puis l'app se ferme"); if (!app.HasExited) app.Kill();
