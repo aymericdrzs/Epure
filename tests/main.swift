@@ -97,5 +97,6 @@ check(e.remove(find("corbeille", .trash)!, permanently: false).isEmpty && (try! 
 check(fm.fileExists(atPath: home + "/Precieux/garde"), "cible d'un lien symbolique intacte")
 testSorter(tmp + "/tri")
 testDisk(tmp + "/disque")
+testPurge(tmp + "/epuration")
 try? fm.removeItem(atPath: tmp)
 print(failures == 0 ? "TOUT PASSE" : "\(failures) échec(s)"); exit(failures == 0 ? 0 : 1)

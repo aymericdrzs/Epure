@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <zlib.h>
 
 #define BUF_SIZE (32 * 1024)
 
@@ -134,4 +135,18 @@ uint64_t cs_volume_used(const char *path) {
     struct { uint32_t len; off_t used; } __attribute__((packed, aligned(4))) r = {0};
     if (getattrlist(path, &al, &r, sizeof r, 0) != 0) return 0;
     return r.used > 0 ? (uint64_t)r.used : 0;
+}
+
+uint32_t cs_crc32(const char *path, bool *ok, const cs_progress *progress) {
+    *ok = false;
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0) return 0;
+    enum { SIZE = 256 * 1024 };
+    unsigned char *buf = malloc(SIZE);
+    uLong crc = crc32(0L, Z_NULL, 0);
+    ssize_t n = -1;
+    while (buf && !progress->cancel && (n = read(fd, buf, SIZE)) > 0) crc = crc32(crc, buf, (uInt)n);
+    *ok = n == 0;
+    free(buf); close(fd);
+    return (uint32_t)crc;
 }

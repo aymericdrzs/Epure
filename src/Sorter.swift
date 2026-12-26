@@ -130,7 +130,7 @@ enum Sorter {
     }
 
     /// Sites d'où vient le fichier, notés par le navigateur.
-    private static func sources(_ u: URL) -> [String] {
+    static func sources(_ u: URL) -> [String] {
         let key = "com.apple.metadata:kMDItemWhereFroms"
         let n = getxattr(u.path, key, nil, 0, 0, 0)
         guard n > 0, n < 65536 else { return [] }

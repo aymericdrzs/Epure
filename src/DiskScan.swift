@@ -9,6 +9,43 @@ struct DiskReport {
     var files = 0, total: UInt64 = 0, denied = 0
 }
 
+/// Contenu d'un fichier, lu sans suivre les liens et sans rien télécharger du cloud.
+enum Content {
+    static func info(_ p: String) -> (UInt64, timespec)? {
+        var st = stat()
+        guard lstat(p, &st) == 0, st.st_mode & S_IFMT == S_IFREG, st.st_flags & UInt32(SF_DATALESS) == 0 else { return nil }
+        return (UInt64(st.st_size), st.st_mtimespec)
+    }
+
+    /// Empreinte de cinq extraits, ou du fichier entier. nil si illisible ou interrompu.
+    static func digest(_ p: String, _ size: UInt64, full: Bool, _ progress: UnsafeMutablePointer<cs_progress>, count: Bool = true) -> Data? {
+        let fd = open(p, O_RDONLY | O_NOFOLLOW)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        _ = fcntl(fd, F_NOCACHE, 1)
+        var h = SHA256(), chunk = [UInt8](repeating: 0, count: full ? 1 << 20 : 32768)
+        if full {
+            var seen: UInt64 = 0
+            while true {
+                if progress.pointee.cancel { return nil }
+                let n = read(fd, &chunk, chunk.count)
+                if n < 0 { return nil }
+                if n == 0 { break }
+                h.update(data: chunk[0..<n]); seen += UInt64(n)
+                if count { progress.pointee.bytes += UInt64(n) }
+            }
+            if seen != size { return nil }
+        } else {
+            for o in Set([0, size / 4, size / 2, size / 4 * 3, size > 32768 ? size - 32768 : 0]).sorted() {
+                let n = pread(fd, &chunk, chunk.count, off_t(o))
+                if n < 0 { return nil }
+                h.update(data: chunk[0..<n])
+            }
+        }
+        return Data(h.finalize())
+    }
+}
+
 /// Un fichier en trop et l'exemplaire identique qui reste en place.
 final class Duplicate {
     let path: String, twin: String, size: UInt64
@@ -57,6 +94,8 @@ final class DiskScan {
         let s = s.precomposedStringWithCanonicalMapping      // « é » s'écrit de deux façons selon les disques
         return r.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
     }
+
+    static func isSensitive(_ name: String) -> Bool { matches(sensitiveNames, name) }
 
     private final class Sink {
         var kinds = [(Int, UInt64)](repeating: (0, 0), count: DiskScan.kinds.count + 1)
@@ -119,51 +158,19 @@ final class DiskScan {
         return false
     }
 
-    private static func info(_ p: String) -> (UInt64, timespec)? {
-        var st = stat()
-        guard lstat(p, &st) == 0, st.st_mode & S_IFMT == S_IFREG, st.st_flags & UInt32(SF_DATALESS) == 0 else { return nil }
-        return (UInt64(st.st_size), st.st_mtimespec)
-    }
-
-    private func digest(_ p: String, _ size: UInt64, full: Bool) -> Data? {
-        let fd = open(p, O_RDONLY | O_NOFOLLOW)
-        guard fd >= 0 else { return nil }
-        defer { close(fd) }
-        _ = fcntl(fd, F_NOCACHE, 1)
-        var h = SHA256(), chunk = [UInt8](repeating: 0, count: full ? 1 << 20 : 32768)
-        if full {
-            var seen: UInt64 = 0
-            while true {
-                if progress.pointee.cancel { return nil }
-                let n = read(fd, &chunk, chunk.count)
-                if n < 0 { return nil }
-                if n == 0 { break }
-                h.update(data: chunk[0..<n]); seen += UInt64(n); progress.pointee.bytes += UInt64(n)
-            }
-            if seen != size { return nil }
-        } else {
-            for o in Set([0, size / 4, size / 2, size / 4 * 3, size > 32768 ? size - 32768 : 0]).sorted() {
-                let n = pread(fd, &chunk, chunk.count, off_t(o))
-                if n < 0 { return nil }
-                h.update(data: chunk[0..<n])
-            }
-        }
-        return Data(h.finalize())
-    }
-
     private(set) var toRead: UInt64 = 0
 
     /// Taille, puis extraits, puis contenu intégral : seul un fichier strictement identique est retenu.
     func duplicates() -> [Duplicate]? {
         progress.pointee = cs_progress(); toRead = 0
         var stamps: [String: timespec] = [:], sizes: [UInt64: [String]] = [:]
-        for (p, _) in large { if let (s, t) = DiskScan.info(p) { stamps[p] = t; sizes[s, default: []].append(p) } }
+        for (p, _) in large { if let (s, t) = Content.info(p) { stamps[p] = t; sizes[s, default: []].append(p) } }
         var groups: [(UInt64, [String])] = []
         for (s, ps) in sizes where ps.count > 1 {
             var by: [Data: [String]] = [:]
             for p in ps {
                 if progress.pointee.cancel { return nil }
-                if let d = digest(p, s, full: false) { by[d, default: []].append(p) }
+                if let d = Content.digest(p, s, full: false, progress) { by[d, default: []].append(p) }
             }
             for g in by.values where g.count > 1 && g.contains(where: { !isProtected($0) }) { groups.append((s, g)) }
         }
@@ -172,7 +179,7 @@ final class DiskScan {
         for (s, g) in groups {
             var by: [Data: [String]] = [:]
             for p in g {
-                if let d = digest(p, s, full: true) { by[d, default: []].append(p) }
+                if let d = Content.digest(p, s, full: true, progress) { by[d, default: []].append(p) }
                 if progress.pointee.cancel { return nil }
             }
             for same in by.values where same.count > 1 {
@@ -208,8 +215,8 @@ final class DiskScan {
         catch { return (0, ["Journal impossible à écrire : " + error.localizedDescription]) }
         for (i, d) in items.enumerated() {
             let rel = String(d.path.dropFirst(root.count + 1)), to = base + "/Doublons/" + rel
-            guard let a = DiskScan.info(d.path), a.0 == d.size, same(a.1, d.stamp),
-                  let b = DiskScan.info(d.twin), b.0 == d.size, same(b.1, d.twinStamp) else { errors.append("\(rel) : modifié depuis l’analyse"); continue }
+            guard let a = Content.info(d.path), a.0 == d.size, same(a.1, d.stamp),
+                  let b = Content.info(d.twin), b.0 == d.size, same(b.1, d.twinStamp) else { errors.append("\(rel) : modifié depuis l’analyse"); continue }
             j.steps.append(.init(from: rel, to: DiskScan.quarantine + "/Doublons/" + rel))
             do {
                 if i % 100 == 0 { try save() }

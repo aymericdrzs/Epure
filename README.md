@@ -48,6 +48,20 @@ Le menu Rangement trie Téléchargements, ou un autre dossier, par type et par d
 - Les dossiers sont déplacés entiers ; seul le premier niveau est trié
 - En option, Téléchargements est rangé à chaque ouverture d'Épure, sans processus en arrière-plan
 
+## Épurer Téléchargements
+
+Le menu Rangement > Épurer Téléchargements repère ce qui n'a plus de raison d'y rester :
+
+| Catégorie | Preuve | Coché d'avance |
+|---|---|---|
+| Déjà présents ailleurs sur le Mac | contenu comparé en entier | oui |
+| Archives déjà décompressées | somme de contrôle de chaque fichier | oui |
+| Installateurs et applications en double | nom ou identifiant de l'app | non |
+| Téléchargements interrompus, fichiers et dossiers vides | extension et date | non |
+| Fichiers venus du web, pas rouverts depuis 6 mois | dates de macOS | non |
+
+Tout passe par la corbeille. Juste avant, Épure revérifie que l'autre exemplaire est toujours là. Les fichiers contenus dans un dossier ne sont jamais retirés un par un, pour ne pas casser un projet.
+
 ## Analyser un disque dur
 
 Le menu Rangement > Analyser un disque dur montre ce que contient un disque externe ou un dossier : types de fichiers, dossiers et fichiers les plus gros, noms de fichiers sensibles (mots de passe, codes de secours).
@@ -67,5 +81,6 @@ Le menu Rangement > Analyser un disque dur montre ce que contient un disque exte
 - `src/Engine.swift` : classement et suppression
 - `src/Sorter.swift` : tri et annulation
 - `src/DiskScan.swift` : analyse de disque et doublons
-- `src/App.swift`, `src/SorterWindow.swift`, `src/DiskWindow.swift` : interface
+- `src/Purge.swift` : épuration de Téléchargements
+- `src/App.swift`, `src/SorterWindow.swift`, `src/DiskWindow.swift`, `src/PurgeWindow.swift` : interface
 - `icon.swift` : dessin de l'icône

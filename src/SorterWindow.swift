@@ -28,10 +28,13 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     private static let journalURL = folder.appendingPathComponent("dernier-rangement.json")
 
     override init() {
-        let saved = UserDefaults.standard.data(forKey: "arborescence").flatMap { try? JSONDecoder().decode([Shelf].self, from: $0) }
-        shelves = saved ?? Shelf.defaults
+        shelves = SorterWindow.savedShelves
         super.init()
         build()
+    }
+
+    static var savedShelves: [Shelf] {
+        UserDefaults.standard.data(forKey: "arborescence").flatMap { try? JSONDecoder().decode([Shelf].self, from: $0) } ?? Shelf.defaults
     }
 
     static var automatic: Bool {

@@ -23,6 +23,20 @@ if let i = CommandLine.arguments.firstIndex(of: "--ranger"), i + 1 < CommandLine
     exit(0)
 }
 
+// `--epurer` : ce qui pourrait quitter Téléchargements, en mode texte et sans rien supprimer.
+if CommandLine.arguments.contains("--epurer") {
+    let d = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0].path
+    let s = PurgeScan(downloads: d, shelves: SorterWindow.savedShelves, apps: installedApps())
+    s.appLocation = { id in NSWorkspace.shared.urlsForApplications(withBundleIdentifier: id).map { $0.path }.first { $0.contains("/Applications/") } }
+    let r = s.scan() ?? []
+    for k in PurgeKind.allCases {
+        let i = r.filter { $0.kind == k }
+        print("\n\(k.title) (\(i.count), \(octets(i.reduce(0) { $0 + $1.size })))")
+        for x in i { print("  \(octets(x.size))\t\((x.path as NSString).lastPathComponent)\t\(x.reason)") }
+    }
+    exit(0)
+}
+
 // `--disque dossier` : analyse d'un disque en mode texte, sans rien modifier.
 if let i = CommandLine.arguments.firstIndex(of: "--disque"), i + 1 < CommandLine.arguments.count {
     let s = DiskScan(CommandLine.arguments[i + 1])
