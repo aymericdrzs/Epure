@@ -59,6 +59,9 @@ internal static class Essai
         Put(downloads, "Facture internet 2026-03-14.pdf", 184_000); Put(downloads, "photo de vacances.jpg", 380_000); Put(downloads, "notes.txt", 2000); Put(downloads, "Typo Libre/a.otf", 80_000);
         Put(key, "Vidéos/vacances.mp4", 8_000_000, 1); Put(key, "a supprimer/vacances.mp4", 8_000_000, 1); Put(key, "Documents/rapport.pdf", 1_800_000, 8);
 
+        var drives = Env.Real().Drives().ConvertAll(d => d.Path);
+        Check(drives.Contains(key) && !drives.Contains(@"V:\") && Directory.Exists(@"V:\") && !Sorter.CanSort(@"V:\") && Sorter.CanSort(key), $"disque nommé Google Drive jamais proposé ({string.Join(" ", drives)})");
+
         // Depuis la clé, sans se servir du .NET installé sur la machine
         var first = Launch(exe); Thread.Sleep(4000); app.Refresh();
         Check(!app.Modules.Cast<ProcessModule>().Any(m => m.FileName.Contains(@"\dotnet\", StringComparison.OrdinalIgnoreCase)), "l'app se suffit à elle-même"); Photo("essai-accueil");

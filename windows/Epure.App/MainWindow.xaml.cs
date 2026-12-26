@@ -56,7 +56,7 @@ public partial class MainWindow : Window
     {
         if (env.Pick("Quel dossier voulez-vous ranger ?", false) is not [var folder]) return;
         if (Sorter.CanSort(folder)) OpenSort(folder);
-        else await Tell("Ce dossier ne peut pas être rangé", "Il est utilisé par Windows ou par une application.");
+        else await Tell("Ce dossier ne peut pas être rangé", "Il est utilisé par Windows, par une application ou par Google Drive.");
     }
 
     protected override void OnClosing(CancelEventArgs e)

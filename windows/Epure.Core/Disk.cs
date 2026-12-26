@@ -92,6 +92,17 @@ public static class Disk
             }
     }
 
+    /// <summary>Google Drive se présente comme un disque ordinaire : y ranger changerait le Drive en ligne, y lire téléchargerait tout.</summary>
+    public static bool IsGoogleDrive(string path)
+    {
+        try
+        {
+            var root = Path.GetPathRoot(Path.GetFullPath(path)) ?? "";
+            return root.Length == 3 && (new DriveInfo(root).VolumeLabel.Contains("Google Drive", StringComparison.OrdinalIgnoreCase) || Directory.Exists(root + ".shortcut-targets-by-id"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+    }
+
     public static bool Exists(string p) => File.Exists(p) || Directory.Exists(p);
 
     /// <summary>Un nom écrit « é » d'une façon peut être enregistré de l'autre sur le disque : renvoie celui qui existe.</summary>

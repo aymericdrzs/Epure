@@ -238,7 +238,7 @@ public partial class SortPage : UserControl, IScreen
     private async void OnTarget(object sender, RoutedEventArgs e)
     {
         if (env.Pick("Où ranger ?", false) is not [var folder]) return;
-        if (!Sorter.CanSort(folder)) { await host.Tell("Destination refusée", "Ce dossier est utilisé par Windows ou par une application."); return; }
+        if (!Sorter.CanSort(folder)) { await host.Tell("Destination refusée", "Ce dossier est utilisé par Windows, par une application ou par Google Drive."); return; }
         destination = Path.GetFullPath(folder).TrimEnd('\\').Equals(Path.GetFullPath(source).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) ? null : folder;
         Refresh();
     }

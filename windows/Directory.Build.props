@@ -6,5 +6,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <DebugType Condition="'$(Essai)' == 'true'">embedded</DebugType>
   </PropertyGroup>
 </Project>

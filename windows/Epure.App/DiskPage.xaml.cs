@@ -66,7 +66,7 @@ public partial class DiskPage : UserControl, IScreen
         filling = true; Picker.SelectedItem = place ?? Picker.Items[0]; filling = false;
         if (env.Pick("Quel dossier analyser ?", false) is not [var folder]) return;
         if (Sorter.CanSort(folder)) Choose(new Choice(Say.Name(folder), folder));
-        else await host.Tell("Ce dossier ne peut pas être analysé", "Il est utilisé par Windows ou par une application.");
+        else await host.Tell("Ce dossier ne peut pas être analysé", "Il est utilisé par Windows, par une application ou par Google Drive.");
     }
 
     // Lecture

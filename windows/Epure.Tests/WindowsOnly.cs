@@ -18,14 +18,14 @@ internal static class WindowsOnly
         T.Check(Sorter.CanSort(ok), "dossier ordinaire accepté"); Directory.Delete(ok);
 
         // L'app lancée depuis le dossier qu'elle range, comme après un téléchargement
-        string self = Environment.ProcessPath!, here = Path.GetDirectoryName(self)!, copy = Path.Combine(here, "AAA copie.exe");
-        var seen = Sorter.Read(here, Profile.Builtin("epure")).ConvertAll(e => e.Name);
-        T.Check(seen.Contains("Epure.Tests.dll") && !seen.Contains(Path.GetFileName(self)), "l'app en cours ne se range pas elle-même");
-        T.Check(!Sorter.Read(Path.GetDirectoryName(here)!, Profile.Builtin("epure")).Exists(e => e.Name == Path.GetFileName(here)), "ni le dossier qui la contient");
+        string self = Environment.ProcessPath!, appDir = Path.GetDirectoryName(self)!, copy = Path.Combine(appDir, "AAA copie.exe");
+        var listed = Sorter.Read(appDir, Profile.Builtin("epure")).ConvertAll(e => e.Name);
+        T.Check(listed.Contains("Epure.Tests.dll") && !listed.Contains(Path.GetFileName(self)), "l'app en cours ne se range pas elle-même");
+        T.Check(!Sorter.Read(Path.GetDirectoryName(appDir)!, Profile.Builtin("epure")).Exists(e => e.Name == Path.GetFileName(appDir)), "ni le dossier qui la contient");
         File.Copy(self, copy, true);
         try
         {
-            var twins = new DiskScan(here, 1000); twins.Scan(); var d = twins.Duplicates()!.FindAll(x => x.Path == copy || x.Path == self);
+            var twins = new DiskScan(appDir, 1000); twins.Scan(); var d = twins.Duplicates()!.FindAll(x => x.Path == copy || x.Path == self);
             T.Check(d is [{ } x] && x.Path == copy && x.Twin == self, "sa copie est un doublon, jamais elle");
         }
         finally { File.Delete(copy); }

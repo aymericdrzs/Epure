@@ -37,7 +37,7 @@ public static class Sorter
     /// <summary>Un dossier à ranger ne peut pas être un emplacement dont dépend Windows ou une app.</summary>
     public static bool CanSort(string path)
     {
-        if (Disk.Real(path) is not { } p || !Directory.Exists(path)) return false;
+        if (Disk.Real(path) is not { } p || !Directory.Exists(path) || Disk.IsGoogleDrive(p + "\\")) return false;
         string Known(Environment.SpecialFolder f) { var d = Environment.GetFolderPath(f); return d.Length == 0 ? "" : Disk.Real(d) ?? d; }
         var windows = Known(Environment.SpecialFolder.Windows); var home = Known(Environment.SpecialFolder.UserProfile);
         var drive = (Path.GetPathRoot(windows) ?? "").TrimEnd('\\');

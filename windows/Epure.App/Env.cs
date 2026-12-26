@@ -49,7 +49,7 @@ public sealed class Env
                 return d.ShowDialog() == true ? d.FolderNames : [];
             },
             Drives = () => [.. DriveInfo.GetDrives()
-                .Where(d => d.DriveType is DriveType.Removable or DriveType.Fixed && !d.Name.Equals(system, StringComparison.OrdinalIgnoreCase) && d.IsReady)
+                .Where(d => d.DriveType is DriveType.Removable or DriveType.Fixed && !d.Name.Equals(system, StringComparison.OrdinalIgnoreCase) && d.IsReady && !Disk.IsGoogleDrive(d.Name))
                 .Select(d => new Drive(d.Name, $"{(d.VolumeLabel.Length > 0 ? d.VolumeLabel : "Disque")} ({d.Name.TrimEnd('\\')})", d.TotalSize - d.TotalFreeSpace))],
             SystemDrive = () => { var d = new DriveInfo(system); return (d.TotalSize, d.AvailableFreeSpace); },
             Reveal = p => Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{p}\""))?.Dispose(),

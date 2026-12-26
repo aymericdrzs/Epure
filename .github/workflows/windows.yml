@@ -36,9 +36,10 @@ jobs:
           foreach ($z in 'false', 'true') {
             dotnet publish windows/Epure.App -c Release -p:Essai=true -p:EnableCompressionInSingleFile=$z -o "essai-$z" -v q --nologo
             if ($LASTEXITCODE) { exit 1 }
-            if ((Get-ChildItem "essai-$z" -Recurse -File).Count -ne 1) { Write-Output "::error title=Fichier unique::plusieurs fichiers produits"; Get-ChildItem "essai-$z"; exit 1 }
+            $made = Get-ChildItem "essai-$z" -Recurse -File
+            if ($made.Count -ne 1) { Write-Output "::error title=Fichier unique::plusieurs fichiers produits : $($made.Name -join ', ')"; exit 1 }
           }
-          $null = "create vdisk file=""$env:RUNNER_TEMP\cle.vhd"" maximum=1500 type=expandable", "attach vdisk", "convert mbr", "create partition primary", "format fs=exfat label=CLE quick", "assign letter=U" | diskpart
+          $null = "create vdisk file=""$env:RUNNER_TEMP\cle.vhd"" maximum=1500 type=expandable", "attach vdisk", "convert mbr", "create partition primary size=1300", "format fs=exfat label=CLE quick", "assign letter=U", "create partition primary", "format fs=ntfs label=""Google Drive"" quick", "assign letter=V" | diskpart
           foreach ($z in 'false', 'true') {
             Copy-Item "essai-$z/Epure.exe" U:\Epure-essai.exe -Force
             dotnet run --project windows/Epure.Rendus -c Release -- essai U:\Epure-essai.exe rendus
