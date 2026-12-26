@@ -9,6 +9,12 @@ final class Section {
     var size: UInt64 { items.reduce(0) { $0 + $1.size } }
 }
 
+func hasFullDiskAccess() -> Bool {
+    let fd = open("/Library/Application Support/com.apple.TCC/TCC.db", O_RDONLY)
+    if fd >= 0 { close(fd); return true }
+    return false
+}
+
 func installedApps() -> Installed {
     var i = Installed.load(from: ["/Applications", "/System/Applications", NSHomeDirectory() + "/Applications"])
     i.known = { id in
@@ -84,7 +90,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     private let engine = Engine()
     private var sections: [Section] = []
     private var sorterLoaded = false, diskLoaded = false, purgeLoaded = false
-    private lazy var purge: PurgeWindow = { purgeLoaded = true; return PurgeWindow() }()
+    private lazy var purge: PurgeWindow = { purgeLoaded = true; return PurgeWindow(.downloads) }()
+    private var appsLoaded = false
+    private lazy var unused: PurgeWindow = { appsLoaded = true; return PurgeWindow(.apps) }()
     private lazy var disk_: DiskWindow = {
         diskLoaded = true
         let w = DiskWindow(); w.sort = { [weak self] in self?.sorter.show($0) }
@@ -114,6 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     private let sortHomeButton = NSButton(title: "Ranger Téléchargements", target: nil, action: nil)
     private let diskHomeButton = NSButton(title: "Analyser un disque", target: nil, action: nil)
     private let purgeHomeButton = NSButton(title: "Épurer Téléchargements", target: nil, action: nil)
+    private let appsHomeButton = NSButton(title: "Applications peu utilisées", target: nil, action: nil)
     private let settingsButton = NSButton(title: "Ouvrir les réglages", target: nil, action: nil)
     private var welcome: NSStackView!
 
@@ -123,8 +132,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if mustFinishDeleting() { return .terminateCancel }
-        if purgeLoaded && purge.trashing {
-            purge.whenIdle = { NSApp.terminate(nil) }
+        for w in (purgeLoaded ? [purge] : []) + (appsLoaded ? [unused] : []) where w.trashing {
+            w.whenIdle = { NSApp.terminate(nil) }
             return .terminateCancel
         }
         if diskLoaded && disk_.moving {
@@ -155,12 +164,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     }
     func applicationDidBecomeActive(_ n: Notification) { if welcome?.isHidden == false { showWelcome() } }
 
-    private func hasFullDiskAccess() -> Bool {
-        let fd = open("/Library/Application Support/com.apple.TCC/TCC.db", O_RDONLY)
-        if fd >= 0 { close(fd); return true }
-        return false
-    }
-
     // MARK: Construction
 
     private func buildMenu() {
@@ -184,6 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         sort.addItem(autoItem)
         sort.addItem(.separator())
         sort.addItem(withTitle: "Épurer Téléchargements…", action: #selector(openPurge), keyEquivalent: "e").target = self
+        sort.addItem(withTitle: "Applications peu utilisées…", action: #selector(openUnused), keyEquivalent: "u").target = self
         sort.addItem(withTitle: "Analyser un disque dur…", action: #selector(openDisk), keyEquivalent: "d").target = self
         sortItem.submenu = sort; main.addItem(sortItem)
         NSApp.mainMenu = main
@@ -230,8 +234,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         sortHomeButton.target = self; sortHomeButton.action = #selector(sortDownloads)
         diskHomeButton.target = self; diskHomeButton.action = #selector(openDisk)
         purgeHomeButton.target = self; purgeHomeButton.action = #selector(openPurge)
-        for b in [startButton, sortHomeButton, diskHomeButton, purgeHomeButton, settingsButton] { b.bezelStyle = .rounded; b.controlSize = .large }
-        welcome = NSStackView(views: [intro, NSStackView(views: [startButton, diskHomeButton]), NSStackView(views: [sortHomeButton, purgeHomeButton]), settingsButton])
+        appsHomeButton.target = self; appsHomeButton.action = #selector(openUnused)
+        for b in [startButton, sortHomeButton, diskHomeButton, purgeHomeButton, appsHomeButton, settingsButton] { b.bezelStyle = .rounded; b.controlSize = .large }
+        welcome = NSStackView(views: [intro, NSStackView(views: [startButton, diskHomeButton]), NSStackView(views: [sortHomeButton, purgeHomeButton]), appsHomeButton, settingsButton])
         welcome.orientation = .vertical; welcome.alignment = .leading; welcome.spacing = 22
         welcome.isHidden = true
 
@@ -285,6 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     @objc private func sortOther() { sorter.chooseSource() }
     @objc private func openDisk() { disk_.show() }
     @objc private func openPurge() { purge.show() }
+    @objc private func openUnused() { unused.show() }
 
     @objc private func toggleAutomatic() {
         if !SorterWindow.automatic {

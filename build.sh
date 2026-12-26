@@ -8,7 +8,7 @@ CC=(clang -Os -Wall -Wextra -c src/scanner.c)
 SW=(-lz -swift-version 5 -import-objc-header src/scanner.h)
 if [[ "$1" == test ]]; then
   $CC -o build.noindex/scanner.o
-  swiftc -O $SW build.noindex/scanner.o src/Engine.swift src/Sorter.swift src/DiskScan.swift src/Purge.swift tests/tri.swift tests/disque.swift tests/epuration.swift tests/main.swift -o build.noindex/tests && exec build.noindex/tests
+  swiftc -O $SW build.noindex/scanner.o src/Engine.swift src/Sorter.swift src/DiskScan.swift src/Purge.swift src/Apps.swift tests/tri.swift tests/disque.swift tests/epuration.swift tests/applis.swift tests/main.swift -o build.noindex/tests && exec build.noindex/tests
 fi
 A=build.noindex/Epure.app
 rm -rf $A; mkdir -p $A/Contents/{MacOS,Resources} build.noindex/Epure.iconset
@@ -18,7 +18,7 @@ for arch in arm64 x86_64; do
   (
   T=$arch-apple-macos13.0
   $CC -target $T -o build.noindex/scanner-$arch.o
-  swiftc -Osize -target $T $SW build.noindex/scanner-$arch.o src/Engine.swift src/Sorter.swift src/DiskScan.swift src/Purge.swift src/App.swift src/SorterWindow.swift src/DiskWindow.swift src/PurgeWindow.swift src/main.swift -o build.noindex/Epure-$arch
+  swiftc -Osize -target $T $SW build.noindex/scanner-$arch.o src/Engine.swift src/Sorter.swift src/DiskScan.swift src/Purge.swift src/Apps.swift src/App.swift src/SorterWindow.swift src/DiskWindow.swift src/PurgeWindow.swift src/main.swift -o build.noindex/Epure-$arch
   ) & pids+=($!)
 done
 for p in $pids; do wait $p; done

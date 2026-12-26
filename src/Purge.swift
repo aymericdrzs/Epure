@@ -1,14 +1,17 @@
 import Foundation
 
 enum PurgeKind: Int, CaseIterable {
-    case copy, extracted, installer, leftover, forgotten
+    case copy, extracted, installer, leftover, forgotten, app, manual
     var title: String {
         ["Déjà présents ailleurs", "Archives déjà décompressées", "Installateurs et applications",
-         "Restes de téléchargements", "Pas rouverts depuis 6 mois"][rawValue]
+         "Restes de téléchargements", "Pas rouverts depuis 6 mois",
+         "Pas ouvertes depuis 3 mois", "À désinstaller autrement"][rawValue]
     }
-    var symbol: String { ["doc.on.doc", "archivebox", "shippingbox", "xmark.bin", "clock"][rawValue] }
+    var symbol: String { ["doc.on.doc", "archivebox", "shippingbox", "xmark.bin", "clock", "app.dashed", "hand.raised"][rawValue] }
     /// Vérifié octet par octet, donc coché d'avance. Le reste n'est qu'une probabilité.
     var proven: Bool { self == .copy || self == .extracted }
+    /// Seulement signalé : Épure ne peut pas le retirer proprement.
+    var selectable: Bool { self != .manual }
 }
 
 /// Un élément de Téléchargements dont on peut sans doute se passer.
@@ -16,19 +19,29 @@ final class Purgeable {
     let kind: PurgeKind, path: String, reason: String, size: UInt64, isFolder: Bool
     var selected: Bool
     /// Ce qui doit être resté identique pour que la proposition soit encore valable.
-    fileprivate let own: [Stamp], twins: [Stamp]
-    fileprivate init(_ k: PurgeKind, _ p: String, _ r: String, _ s: UInt64, folder: Bool, own: [Stamp], twins: [Stamp] = []) {
+    let own: [Stamp], twins: [Stamp]
+    init(_ k: PurgeKind, _ p: String, _ r: String, _ s: UInt64, folder: Bool, own: [Stamp], twins: [Stamp] = []) {
         kind = k; path = p; reason = r; size = s; isFolder = folder; self.own = own; self.twins = twins; selected = k.proven
     }
 }
 
-private struct Stamp {
+/// Ce que l'on savait d'un fichier au moment de l'analyse.
+struct Stamp {
     let path: String, size: UInt64, time: timespec
     init?(_ p: String) { guard let (s, t) = Content.info(p) else { return nil }; path = p; size = s; time = t }
     var holds: Bool {
         guard let (s, t) = Content.info(path) else { return false }
         return s == size && t.tv_sec == time.tv_sec && t.tv_nsec == time.tv_nsec
     }
+}
+
+/// Une analyse qui propose des éléments à mettre à la corbeille.
+protocol PurgeSource: AnyObject {
+    var progress: UnsafeMutablePointer<cs_progress> { get }
+    /// nil si l'analyse a été interrompue.
+    func scan() -> [Purgeable]?
+    /// Nombre d'éléments retirés, taille, et raisons de ceux qui sont restés.
+    func discard(_ items: [Purgeable]) -> (Int, UInt64, [String])
 }
 
 /// Table des matières d'un .zip : noms, tailles et sommes de contrôle, sans rien décompresser.
@@ -64,7 +77,7 @@ enum ZipIndex {
     }
 }
 
-final class PurgeScan {
+final class PurgeScan: PurgeSource {
     let home: String, downloads: String
     let progress: UnsafeMutablePointer<cs_progress>
     private let shelves: Set<String>, apps: Installed, now: Date
@@ -327,6 +340,8 @@ final class PurgeScan {
     }
 
     // MARK: Mise à la corbeille
+
+    func discard(_ items: [Purgeable]) -> (Int, UInt64, [String]) { PurgeScan.discard(items, from: downloads) }
 
     /// Revérifie chaque élément juste avant : s'il a changé, ou si son original n'est plus là, il reste en place.
     static func discard(_ items: [Purgeable], from downloads: String,

@@ -98,5 +98,6 @@ check(fm.fileExists(atPath: home + "/Precieux/garde"), "cible d'un lien symboliq
 testSorter(tmp + "/tri")
 testDisk(tmp + "/disque")
 testPurge(tmp + "/epuration")
+testApps(tmp + "/applis")
 try? fm.removeItem(atPath: tmp)
 print(failures == 0 ? "TOUT PASSE" : "\(failures) échec(s)"); exit(failures == 0 ? 0 : 1)
