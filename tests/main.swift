@@ -96,5 +96,6 @@ check(e.remove(find("Jeu", .games)!, permanently: true).isEmpty && fm.fileExists
 check(e.remove(find("corbeille", .trash)!, permanently: false).isEmpty && (try! fm.contentsOfDirectory(atPath: home + "/.Trash")).isEmpty, "corbeille vidée")
 check(fm.fileExists(atPath: home + "/Precieux/garde"), "cible d'un lien symbolique intacte")
 testSorter(tmp + "/tri")
+testDisk(tmp + "/disque")
 try? fm.removeItem(atPath: tmp)
 print(failures == 0 ? "TOUT PASSE" : "\(failures) échec(s)"); exit(failures == 0 ? 0 : 1)

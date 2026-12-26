@@ -46,6 +46,15 @@ Le menu Rangement trie Téléchargements, ou un autre dossier, par type et par d
 - Un aperçu avant tout déplacement, où l'on décoche ce qui doit rester en place
 - Rien n'est supprimé ni remplacé, et le dernier rangement peut être annulé
 - Les dossiers sont déplacés entiers ; seul le premier niveau est trié
+- En option, Téléchargements est rangé à chaque ouverture d'Épure, sans processus en arrière-plan
+
+## Analyser un disque dur
+
+Le menu Rangement > Analyser un disque dur montre ce que contient un disque externe ou un dossier : types de fichiers, dossiers et fichiers les plus gros, noms de fichiers sensibles (mots de passe, codes de secours).
+
+- Les doublons de plus de 1 Mo sont confirmés en comparant tout leur contenu, sur votre Mac
+- Les copies sont mises de côté dans « _À vérifier/Doublons », sur le même disque ; rien n'est supprimé et tout peut être remis en place
+- Les projets (Premiere, InDesign, After Effects…), les applications et les cartes photo (DCIM, « Fournée »…) ne sont jamais touchés
 
 ## Développement
 
@@ -57,5 +66,6 @@ Le menu Rangement trie Téléchargements, ou un autre dossier, par type et par d
 - `src/scanner.c` : parcours du disque
 - `src/Engine.swift` : classement et suppression
 - `src/Sorter.swift` : tri et annulation
-- `src/App.swift`, `src/SorterWindow.swift` : interface
+- `src/DiskScan.swift` : analyse de disque et doublons
+- `src/App.swift`, `src/SorterWindow.swift`, `src/DiskWindow.swift` : interface
 - `icon.swift` : dessin de l'icône

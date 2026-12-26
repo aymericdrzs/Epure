@@ -83,7 +83,13 @@ final class RowView: NSTableCellView {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOutlineViewDataSource, NSOutlineViewDelegate {
     private let engine = Engine()
     private var sections: [Section] = []
-    private var sorterLoaded = false
+    private var sorterLoaded = false, diskLoaded = false
+    private lazy var disk_: DiskWindow = {
+        diskLoaded = true
+        let w = DiskWindow(); w.sort = { [weak self] in self?.sorter.show($0) }
+        return w
+    }()
+    private let autoItem = NSMenuItem(title: "Ranger à chaque ouverture d’Épure", action: #selector(toggleAutomatic), keyEquivalent: "")
     private lazy var sorter: SorterWindow = { sorterLoaded = true; return SorterWindow() }()
     private var timer: Timer?
     private var busy = false
@@ -105,6 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     private let intro = NSTextField(wrappingLabelWithString: "")
     private let startButton = NSButton(title: "Lancer l’analyse", target: nil, action: nil)
     private let sortHomeButton = NSButton(title: "Ranger Téléchargements", target: nil, action: nil)
+    private let diskHomeButton = NSButton(title: "Analyser un disque", target: nil, action: nil)
     private let settingsButton = NSButton(title: "Ouvrir les réglages", target: nil, action: nil)
     private var welcome: NSStackView!
 
@@ -114,6 +121,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if mustFinishDeleting() { return .terminateCancel }
+        if diskLoaded && disk_.moving {
+            disk_.whenIdle = { NSApp.terminate(nil) }
+            return .terminateCancel
+        }
         if sorterLoaded && sorter.busy {   // finir le rangement en cours, puis quitter
             sorter.whenIdle = { NSApp.terminate(nil) }
             return .terminateCancel
@@ -134,6 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         buildMenu(); buildWindow()
         NSApp.activate(ignoringOtherApps: true)
         showWelcome()
+        if SorterWindow.automatic { runAutomatic() }
     }
     func applicationDidBecomeActive(_ n: Notification) { if welcome?.isHidden == false { showWelcome() } }
 
@@ -161,6 +173,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         let sortItem = NSMenuItem(), sort = NSMenu(title: "Rangement")
         sort.addItem(withTitle: "Ranger Téléchargements…", action: #selector(sortDownloads), keyEquivalent: "t").target = self
         sort.addItem(withTitle: "Ranger un autre dossier…", action: #selector(sortOther), keyEquivalent: "o").target = self
+        sort.addItem(.separator())
+        autoItem.target = self; autoItem.state = SorterWindow.automatic ? .on : .off
+        sort.addItem(autoItem)
+        sort.addItem(.separator())
+        sort.addItem(withTitle: "Analyser un disque dur…", action: #selector(openDisk), keyEquivalent: "d").target = self
         sortItem.submenu = sort; main.addItem(sortItem)
         NSApp.mainMenu = main
     }
@@ -204,8 +221,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         startButton.target = self; startButton.action = #selector(startScan); startButton.keyEquivalent = "\r"
         settingsButton.target = self; settingsButton.action = #selector(openSettings)
         sortHomeButton.target = self; sortHomeButton.action = #selector(sortDownloads)
-        for b in [startButton, sortHomeButton, settingsButton] { b.bezelStyle = .rounded; b.controlSize = .large }
-        welcome = NSStackView(views: [intro, NSStackView(views: [startButton, sortHomeButton, settingsButton])])
+        diskHomeButton.target = self; diskHomeButton.action = #selector(openDisk)
+        for b in [startButton, sortHomeButton, diskHomeButton, settingsButton] { b.bezelStyle = .rounded; b.controlSize = .large }
+        welcome = NSStackView(views: [intro, NSStackView(views: [startButton, sortHomeButton, diskHomeButton]), settingsButton])
         welcome.orientation = .vertical; welcome.alignment = .leading; welcome.spacing = 22
         welcome.isHidden = true
 
@@ -257,6 +275,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
 
     @objc private func sortDownloads() { sorter.show(FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]) }
     @objc private func sortOther() { sorter.chooseSource() }
+    @objc private func openDisk() { disk_.show() }
+
+    @objc private func toggleAutomatic() {
+        if !SorterWindow.automatic {
+            let a = NSAlert(); a.messageText = "Ranger Téléchargements à chaque ouverture d’Épure ?"
+            a.informativeText = "Les fichiers seront rangés sans aperçu, selon votre arborescence. Rien n’est supprimé ni remplacé, et « Annuler le dernier rangement » reste disponible. Épure ne tourne toujours pas en arrière-plan."
+            a.addButton(withTitle: "Activer"); a.addButton(withTitle: "Annuler")
+            guard a.runModal() == .alertFirstButtonReturn else { return }
+        }
+        SorterWindow.automatic.toggle()
+        autoItem.state = SorterWindow.automatic ? .on : .off
+        if SorterWindow.automatic { runAutomatic() }
+    }
+
+    private func runAutomatic() {
+        sorter.sortDownloadsSilently { [weak self] n, errors in
+            guard let s = self, s.welcome.isHidden == false, n > 0 || !errors.isEmpty else { return }
+            s.subtitle.stringValue = "\(n) élément\(n > 1 ? "s" : "") rangé\(n > 1 ? "s" : "") dans Téléchargements" + (errors.isEmpty ? "" : ", \(errors.count) non déplacés")
+        }
+    }
 
     // MARK: Analyse
 

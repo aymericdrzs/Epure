@@ -69,6 +69,8 @@ struct Journal: Codable {
 
 enum Sorter {
     static let other = "Autres", mixed = "Dossiers"
+    /// Dossiers techniques ou volontairement laissés de côté, jamais rangés.
+    private static let leave: Set<String> = ["$recycle.bin", "system volume information", "recovery", "_à vérifier", "dcim", "private"]
     private static let projects: Set<String> = ["indd", "idml", "aep", "prproj", "ai", "psd", "afdesign", "afpub"]
     private static let partial: Set<String> = ["crdownload", "download", "part", "opdownload", "partial", "tmp", "aria2"]
 
@@ -96,7 +98,7 @@ enum Sorter {
             if partial.contains(ext) { return nil }                    // téléchargement en cours
             let dir = v.isDirectory == true, plainDir = dir && v.isPackage != true
             if plainDir {
-                if own.contains(name.lowercased()) { return nil }      // déjà rangé
+                if leave.contains(name.lowercased()) || own.contains(name.lowercased()) { return nil }      // déjà rangé
                 (ext, size) = dominant(u, shelves)
             }
             let date = v.addedToDirectoryDate ?? [v.creationDate, v.contentModificationDate].compactMap { $0 }.min() ?? Date()

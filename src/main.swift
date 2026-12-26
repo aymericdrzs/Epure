@@ -23,6 +23,15 @@ if let i = CommandLine.arguments.firstIndex(of: "--ranger"), i + 1 < CommandLine
     exit(0)
 }
 
+// `--disque dossier` : analyse d'un disque en mode texte, sans rien modifier.
+if let i = CommandLine.arguments.firstIndex(of: "--disque"), i + 1 < CommandLine.arguments.count {
+    let s = DiskScan(CommandLine.arguments[i + 1])
+    guard let r = s.scan() else { exit(1) }
+    print("\(r.files) fichiers, \(octets(r.total)), \(r.sensitive.count) noms sensibles, \(r.denied) dossiers illisibles")
+    for k in r.kinds { print("  \(octets(k.size))\t\(k.name) (\(k.count))") }
+    exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

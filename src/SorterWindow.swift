@@ -34,6 +34,34 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
         build()
     }
 
+    static var automatic: Bool {
+        get { UserDefaults.standard.bool(forKey: "rangementAutomatique") }
+        set { UserDefaults.standard.set(newValue, forKey: "rangementAutomatique") }
+    }
+
+    /// Rangement sans fenêtre, demandé par l'utilisateur à chaque ouverture. Les fichiers très récents attendent.
+    func sortDownloadsSilently(_ done: @escaping (Int, [String]) -> Void) {
+        guard !busy else { return }
+        let src = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0], list = shelves, m = mode
+        setBusy(true, "Rangement en cours")
+        DispatchQueue.global(qos: .utility).async {
+            let found = (try? Sorter.read(src, shelves: list)) ?? []
+            let moves = Sorter.plan(found.filter { $0.date.timeIntervalSinceNow < -120 }, list, m)
+            var n = 0, errors: [String] = []
+            if !moves.isEmpty {
+                do {
+                    try FileManager.default.createDirectory(at: SorterWindow.folder, withIntermediateDirectories: true)
+                    let r = Sorter.run(moves, to: src) { try? JSONEncoder().encode($0).write(to: SorterWindow.journalURL, options: .atomic) }
+                    n = r.0.steps.count; errors = r.1
+                } catch { errors = [error.localizedDescription] }
+            }
+            DispatchQueue.main.async {
+                self.setBusy(false); if self.window.isVisible { self.reload() }
+                done(n, errors)
+            }
+        }
+    }
+
     func show(_ url: URL? = nil) {
         window.makeKeyAndOrderFront(nil)
         if busy { return }
