@@ -87,7 +87,7 @@ public partial class MainWindow : Window
     {
         asking?.TrySetResult(-1);
         var answer = asking = new TaskCompletionSource<int>();
-        SheetTitle.Text = title; SheetText.Text = text; SheetField.Text = value ?? ""; SheetField.Visibility = value == null ? Visibility.Collapsed : Visibility.Visible;
+        SheetTitle.Text = title; SheetText.Text = text; SheetText.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible; SheetField.Text = value ?? ""; SheetField.Visibility = value == null ? Visibility.Collapsed : Visibility.Visible;
         SheetButtons.Children.Clear();
         for (var i = 0; i < buttons.Length; i++)
         {

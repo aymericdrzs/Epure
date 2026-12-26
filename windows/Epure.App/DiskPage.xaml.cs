@@ -153,7 +153,7 @@ public partial class DiskPage : UserControl, IScreen
         Analyse.Visibility = On(!reading); Stop.Visibility = On(reading); Analyse.IsEnabled = idle && ready;
         Analyse.SetResourceReference(StyleProperty, report == null ? "Primary" : typeof(Button)); Analyse.Content = report == null ? "Analyser" : "Analyser de nouveau";
         Search.Visibility = On(report != null && !found); Aside.Visibility = On(found); Sort.Visibility = On(ready); Restore.Visibility = On(restorable);
-        Aside.Content = "Mettre de côté " + Say.Count(chosen.Count, "doublon");
+        Aside.Content = $"Mettre {Say.Count(chosen.Count, "doublon")} de côté";
         Search.IsEnabled = Sort.IsEnabled = Restore.IsEnabled = Picker.IsEnabled = List.IsEnabled = idle; Aside.IsEnabled = idle && chosen.Count > 0; Back.IsEnabled = !Busy;
     }
 

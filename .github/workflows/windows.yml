@@ -30,6 +30,19 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet run --project windows/Epure.Rendus -c Release -- rendus
+      # La vraie app, lancée seule : elle s'ouvre, ne travaille pas pour rien et se ferme complètement.
+      - shell: pwsh
+        run: |
+          dotnet build windows/Epure.App -c Release -v q --nologo
+          $exe = (Get-ChildItem windows/Epure.App/bin/Release -Recurse -Filter Epure.exe | Select-Object -First 1).FullName
+          $p = Start-Process $exe -PassThru; Start-Sleep 8; $p.Refresh()
+          if ($p.HasExited -or $p.MainWindowTitle -ne 'Épure') { Write-Output "::error title=App::ne s'ouvre pas (titre : $($p.MainWindowTitle), code : $($p.ExitCode))"; exit 1 }
+          $cpu = $p.TotalProcessorTime.TotalSeconds; Start-Sleep 10; $p.Refresh()
+          $idle = [math]::Round(($p.TotalProcessorTime.TotalSeconds - $cpu) * 10, 1); $ram = [math]::Round($p.PrivateMemorySize64 / 1MB); $set = [math]::Round($p.WorkingSet64 / 1MB)
+          $null = $p.CloseMainWindow()
+          if (-not $p.WaitForExit(8000)) { $p.Kill(); Write-Output "::error title=App::reste ouverte après fermeture"; exit 1 }
+          if (Get-Process Epure -ErrorAction SilentlyContinue) { Write-Output "::error title=App::un processus reste en arrière-plan"; exit 1 }
+          Write-Output "::notice title=App::ouverte, $ram Mo privés, $set Mo en tout, $idle % d'un processeur au repos, fermée sans rien laisser"
       - if: always()
         shell: bash
         env:

@@ -185,7 +185,7 @@ internal static class Program
         var full = Tree(disk); Click("Analyser"); Check(Until(() => Shows("Par type") && Shows("Fichiers peut-être sensibles")), "contenu du disque"); Photo("disque-contenu");
         Click("Chercher les doublons"); Check(Until(() => Shows("3 doublons cochés")) && Shows("Identique à : Projet court-métrage › rush 01.mov"), "doublons trouvés, projet et Fournées épargnés"); Photo("doublons");
         app.UseTheme(true); Photo("doublons"); app.UseTheme(false);
-        Click("Mettre de côté 3 doublons"); Until(() => SheetOpen); Photo("doublons-question"); Answer("Mettre 3 doublons de côté ?", "Mettre de côté"); Until(() => Shows("3 doublons mis de côté"));
+        Click("Mettre 3 doublons de côté"); Until(() => SheetOpen); Photo("doublons-question"); Answer("Mettre 3 doublons de côté ?", "Mettre de côté"); Until(() => Shows("3 doublons mis de côté"));
         Check(File.Exists(Path.Combine(disk, "_À vérifier", "Doublons", "vrac", "rush 01.mov")) && File.Exists(Path.Combine(disk, "Projet court-métrage", "rush 01.mov")), "doublons déplacés, exemplaires gardés"); Answer("3 doublons mis de côté", "OK");
         Check(Until(() => Seen<Button>().Any(b => Text(b) == "Remettre les doublons")), "remise en place proposée");
         Click("Remettre les doublons"); Answer("Remettre les doublons à leur place ?", "Remettre en place"); Answer("Doublons remis en place", "OK"); Check(Tree(disk).SequenceEqual(full), "disque revenu à l'identique");
