@@ -17,8 +17,10 @@ func testSorter(_ dir: String) {
     let from = try! PropertyListSerialization.data(fromPropertyList: ["https://i.redd.it/x.jpg"], format: .binary, options: 0)
     _ = from.withUnsafeBytes { setxattr(dir + "/source.jpg", "com.apple.metadata:kMDItemWhereFroms", $0.baseAddress, from.count, 0, 0) }
 
-    let entries = try! Sorter.read(root, shelves: Shelf.defaults)
-    let moves = Sorter.plan(entries, Shelf.defaults, .none)
+    let mine = Profile.builtins[0]
+    var monthly = mine; monthly.dates = .month
+    let entries = try! Sorter.read(root, mine)
+    let moves = Sorter.plan(entries, mine)
     let to = Dictionary(uniqueKeysWithValues: moves.map { ($0.entry.name, $0.folder) })
     for (n, f) in ["film.MKV": "Films et vidéos", "Facture EDF.pdf": "Important", "cours.pdf": "Documents/PDF", "funny meme.jpg": "Memes",
                    "moi-même.jpg": "Images", "Capture d’écran 2026.png": "Images/Captures d’écran", "cool wallpaper.png": "Fonds d’écran",
@@ -29,13 +31,13 @@ func testSorter(_ dir: String) {
     }
     check(["encours.crdownload", ".cache", "lien", "Typographies"].allSatisfy { to[$0] == nil }, "téléchargement en cours, caché, lien et dossier déjà rangé ignorés")
     let y = Calendar.current.component(.year, from: Date()), mo = Calendar.current.component(.month, from: Date())
-    check(Sorter.plan(entries, Shelf.defaults, .month).first { $0.entry.name == "x.zip" }?.folder == String(format: "Archives/%04d/%04d-%02d", y, y, mo), "sous-dossiers par mois")
+    check(Sorter.plan(entries, monthly).first { $0.entry.name == "x.zip" }?.folder == String(format: "Archives/%04d/%04d-%02d", y, y, mo), "sous-dossiers par mois")
 
     let before = tree()
     let (j, errors) = Sorter.run(moves, to: root) { _ in }
     check(errors.isEmpty && fm.fileExists(atPath: dir + "/Typographies/a 2.otf") && (try! Data(contentsOf: root.appendingPathComponent("Typographies/a.otf"))).count == 5, "homonyme numéroté, jamais remplacé")
     check(fm.fileExists(atPath: dir + "/Films et vidéos/Série/e1.mkv"), "dossier déplacé entier")
-    check((try! Sorter.read(root, shelves: Shelf.defaults)).isEmpty, "un second rangement ne trouve plus rien")
+    check((try! Sorter.read(root, mine)).isEmpty, "un second rangement ne trouve plus rien")
     check(Sorter.undo(j).isEmpty && tree() == before, "annulation : tout revient à l'identique")
     check(Shelf.clean("../x") == nil && Shelf.clean("/a/b") == "a/b" && Shelf.clean(" ") == nil && Shelf.clean(".x") == nil, "noms de dossiers sûrs")
     for p in ["/", NSHomeDirectory(), NSHomeDirectory() + "/Library/Caches", "/Applications", "/System/Library", dir + "/X.photoslibrary/a"] {

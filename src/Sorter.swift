@@ -46,14 +46,16 @@ struct Shelf: Codable, Equatable {
     }
 }
 
-enum DateMode: Int, CaseIterable {
-    case none, year, month
-    var title: String { ["Sans date", "Par année", "Par mois"][rawValue] }
+enum DateMode: Int, CaseIterable, Codable {
+    case none, year, month, week
+    var title: String { ["Sans date", "Par année", "Par mois", "Par semaine"][rawValue] }
 }
 
 struct Entry {
     let url: URL, name: String, ext: String, isFolder: Bool
     let size: UInt64, date: Date, hosts: [String], wallpaper: Bool
+    /// Date du document lui-même : celle écrite dans son nom, sinon sa dernière modification.
+    let written: Date
 }
 
 final class Move {
@@ -86,7 +88,8 @@ enum Sorter {
         return !url.pathComponents.contains { bundles.contains(($0 as NSString).pathExtension.lowercased()) }
     }
 
-    static func read(_ root: URL, shelves: [Shelf]) throws -> [Entry] {
+    static func read(_ root: URL, _ profile: Profile) throws -> [Entry] {
+        let shelves = profile.shelves
         let keys: Set<URLResourceKey> = [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey, .isAliasFileKey, .fileSizeKey,
                                          .addedToDirectoryDateKey, .creationDateKey, .contentModificationDateKey]
         let own = Set((shelves.map { $0.path } + [other, mixed]).map { String($0.split(separator: "/").first ?? "").lowercased() })
@@ -94,25 +97,30 @@ enum Sorter {
         return all.compactMap { u in
             guard let v = try? u.resourceValues(forKeys: keys), v.isSymbolicLink != true, v.isAliasFile != true else { return nil }
             let name = u.lastPathComponent.precomposedStringWithCanonicalMapping
-            var ext = u.pathExtension.lowercased(), size = UInt64(v.fileSize ?? 0)
+            var ext = u.pathExtension.lowercased(), size = UInt64(v.fileSize ?? 0), modified = v.contentModificationDate
             if partial.contains(ext) { return nil }                    // téléchargement en cours
             let dir = v.isDirectory == true, plainDir = dir && v.isPackage != true
             if plainDir {
                 if leave.contains(name.lowercased()) || own.contains(name.lowercased()) { return nil }      // déjà rangé
-                (ext, size) = dominant(u, shelves)
+                // Une carte photo ou une « fournée » garde son contexte : elle n'est jamais déplacée.
+                if DiskScan.isPhotoCard(name) { return nil }
+                if profile.kind == .calendar && name.range(of: "^[0-9]{4}$", options: .regularExpression) != nil { return nil }
+                (ext, size, modified) = dominant(u, shelves)
             }
             let date = v.addedToDirectoryDate ?? [v.creationDate, v.contentModificationDate].compactMap { $0 }.min() ?? Date()
             return Entry(url: u, name: name, ext: ext, isFolder: plainDir, size: size, date: date,
-                         hosts: dir ? [] : sources(u), wallpaper: !dir && isWallpaper(u, ext))
+                         hosts: dir ? [] : sources(u), wallpaper: !dir && isWallpaper(u, ext),
+                         written: dateInName(name) ?? modified ?? date)
         }
     }
 
     /// Type principal d'un dossier : il est déplacé entier, jamais éclaté.
-    private static func dominant(_ dir: URL, _ shelves: [Shelf]) -> (String, UInt64) {
-        guard let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey], options: [.skipsHiddenFiles]) else { return ("", 0) }
-        var bytes: [String: UInt64] = [:], sample: [String: String] = [:], fonts = 0, project = "", count = 0, total: UInt64 = 0
+    private static func dominant(_ dir: URL, _ shelves: [Shelf]) -> (String, UInt64, Date?) {
+        guard let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey, .contentModificationDateKey], options: [.skipsHiddenFiles]) else { return ("", 0, nil) }
+        var bytes: [String: UInt64] = [:], sample: [String: String] = [:], fonts = 0, project = "", count = 0, total: UInt64 = 0, last: Date?
         for case let u as URL in e {
-            guard let v = try? u.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]), v.isRegularFile == true else { continue }
+            guard let v = try? u.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .contentModificationDateKey]), v.isRegularFile == true else { continue }
+            if let m = v.contentModificationDate { last = max(last ?? m, m) }
             let x = u.pathExtension.lowercased(), s = UInt64(v.fileSize ?? 0)
             count += 1; total += s
             if Shelf.fonts.contains(x) { fonts += 1 }
@@ -122,11 +130,26 @@ enum Sorter {
             if count >= 5000 { break }
         }
         // Un projet assemblé (InDesign, After Effects…) embarque ses polices : ce n'est pas une typo.
-        if !project.isEmpty && byType(project, shelves) != nil && fonts > 0 { return (project, total) }
+        if !project.isEmpty && byType(project, shelves) != nil && fonts > 0 { return (project, total, last) }
         // Une typo arrive souvent avec des images d'exemple plus lourdes qu'elle.
-        if fonts > 0 && fonts * 5 >= count { return ("otf", total) }
-        guard let top = bytes.max(by: { $0.value < $1.value }), top.key != other, top.value * 10 >= total * 6 else { return ("", total) }
-        return (sample[top.key]!, total)
+        if fonts > 0 && fonts * 5 >= count { return ("otf", total, last) }
+        guard let top = bytes.max(by: { $0.value < $1.value }), top.key != other, top.value * 10 >= total * 6 else { return ("", total, last) }
+        return (sample[top.key]!, total, last)
+    }
+
+    /// « Facture 2026-03-14.pdf », « scan_20260314_1012.pdf », « 14.03.2026 » : la date écrite dans le nom, si elle est plausible.
+    static func dateInName(_ name: String, now: Date = Date()) -> Date? {
+        let forms = [("(?<![0-9])((?:19|20)[0-9]{2})([-_.]?)(0[1-9]|1[0-2])\\2(0[1-9]|[12][0-9]|3[01])(?=$|[^0-9]|[0-9]{4}(?:[0-9]{2})?(?:$|[^0-9]))", [1, 3, 4]),
+                     ("(?<![0-9])(0[1-9]|[12][0-9]|3[01])([-_.])(0[1-9]|1[0-2])\\2((?:19|20)[0-9]{2})(?![0-9])", [4, 3, 1])]
+        for (pattern, order) in forms {
+            let r = try! NSRegularExpression(pattern: pattern)
+            for m in r.matches(in: name, range: NSRange(name.startIndex..., in: name)) {
+                let n = order.compactMap { Range(m.range(at: $0), in: name).flatMap { Int(name[$0]) } }
+                let c = DateComponents(year: n[0], month: n[1], day: n[2], hour: 12), cal = Calendar(identifier: .gregorian)
+                if n[0] >= 1990, c.isValidDate(in: cal), let d = cal.date(from: c), d.timeIntervalSince(now) < 86_400 { return d }
+            }
+        }
+        return nil
     }
 
     /// Sites d'où vient le fichier, notés par le navigateur.
@@ -156,11 +179,16 @@ enum Sorter {
         s.replacingOccurrences(of: "’", with: "'").folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
     }
 
+    /// Sans accents ni ponctuation : « Capture_d’écran-2 » → « capture d ecran 2 ».
+    static func spaced(_ s: String) -> String {
+        plain(s).lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
+    }
+
     /// « meme » ne doit pas trouver « même » : l'accent n'est ignoré que si le mot-clé en porte un.
     static func matches(_ word: String, name: String, hosts: [String]) -> Bool {
         let w = word.lowercased().precomposedStringWithCanonicalMapping
         guard !w.isEmpty else { return false }
-        if w.contains(where: { !$0.isLetter && !$0.isNumber }) { return plain(name).contains(plain(w)) }
+        if w.contains(where: { !$0.isLetter && !$0.isNumber }) { return " \(spaced(name)) ".contains(" \(spaced(w)) ") }
         if hosts.contains(w) { return true }
         let tokens = name.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
         if tokens.contains(w) { return true }
@@ -170,6 +198,33 @@ enum Sorter {
 
     private static func byType(_ ext: String, _ shelves: [Shelf]) -> String? {
         ext.isEmpty ? nil : shelves.first { $0.words.isEmpty && !$0.wallpaper && $0.exts.contains(ext) }?.path
+    }
+
+    /// Dans la copie d'un disque, le nom le plus long l'emporte, puis le dossier le moins profond ; les types servent en dernier.
+    private static func mirrored(_ e: Entry, _ shelves: [Shelf]) -> String? {
+        var best: (length: Int, depth: Int, path: String)?
+        for s in shelves where !s.words.isEmpty || s.wallpaper {
+            // Un dossier d'appareil photo a un nom et des types RAW : l'un ou l'autre suffit.
+            let camera = !s.exts.isEmpty && s.exts.allSatisfy { ["cr2", "cr3", "nef", "arw", "dng", "raf", "orf", "rw2"].contains($0) }
+            guard s.exts.isEmpty || camera || s.exts.contains(e.ext) else { continue }
+            var length = s.words.filter { matches($0, name: e.name, hosts: e.hosts) }.map { $0.count }.max() ?? 0
+            if length == 0 && (s.wallpaper && e.wallpaper || camera && s.exts.contains(e.ext)) { length = 1 }
+            let depth = s.path.filter { $0 == "/" }.count
+            if length > 0, best == nil || (length, -depth) > (best!.length, -best!.depth) { best = (length, depth, s.path) }
+        }
+        return best?.path ?? byType(e.ext, shelves)
+    }
+
+    /// Dossier d'arrivée, ou nil si l'élément n'a pas de place dans ce profil et reste où il est.
+    static func shelf(for e: Entry, _ p: Profile) -> String? {
+        switch p.kind {
+        case .rules: return shelf(for: e, p.shelves)
+        case .mirror: return mirrored(e, p.shelves)
+        case .calendar:
+            guard p.shelves.contains(where: { $0.exts.contains(e.ext) }) else { return nil }
+            let s = shelf(for: e, p.shelves)
+            return s == other || s == mixed ? "" : s
+        }
     }
 
     /// Les règles à mots-clés passent avant celles qui ne regardent que le type.
@@ -182,15 +237,53 @@ enum Sorter {
         return byType(e.ext, shelves) ?? (e.isFolder ? mixed : other)
     }
 
-    static func plan(_ entries: [Entry], _ shelves: [Shelf], _ mode: DateMode) -> [Move] {
+    private static let months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
+
+    /// « Du 21 au 27 (semaine 52) » : du lundi au dimanche, sans sortir du mois, pour que l'ordre alphabétique suive le calendrier.
+    static func week(_ d: Date) -> String {
+        var cal = Calendar(identifier: .iso8601); cal.timeZone = .current
+        let day = cal.component(.day, from: d), monday = (cal.component(.weekday, from: d) + 5) % 7
+        let last = cal.range(of: .day, in: .month, for: d)!.count, from = max(1, day - monday), to = min(last, day - monday + 6)
+        let span = from == to ? String(format: "Le %02d", from) : String(format: "Du %02d au %02d", from, to)
+        return span + " (semaine \(cal.component(.weekOfYear, from: d)))"
+    }
+
+    static func plan(_ entries: [Entry], _ p: Profile) -> [Move] {
         let cal = Calendar(identifier: .gregorian)
-        return entries.map { e in
-            var f = shelf(for: e, shelves)
-            let c = cal.dateComponents([.year, .month], from: e.date)
-            if mode != .none { f += String(format: "/%04d", c.year!) }
-            if mode == .month { f += String(format: "/%04d-%02d", c.year!, c.month!) }
-            return Move(e, f)
+        return entries.compactMap { e -> Move? in
+            guard let s = shelf(for: e, p) else { return nil }
+            var f: [String] = []
+            if p.kind == .calendar {
+                let c = cal.dateComponents([.year, .month], from: e.written)
+                f = [String(format: "%04d", c.year!)]
+                if p.dates != .year { f.append(String(format: "%02d ", c.month!) + months[c.month! - 1]) }
+                if p.dates == .week { f.append(week(e.written)) }
+                if !s.isEmpty { f.append(s) }
+            } else {
+                let c = cal.dateComponents([.year, .month], from: e.date)
+                f = [s]
+                if p.dates != .none { f.append(String(format: "%04d", c.year!)) }
+                if p.dates == .month || p.dates == .week { f.append(String(format: "%04d-%02d", c.year!, c.month!)) }
+                if p.dates == .week { f.append(week(e.date)) }
+            }
+            return Move(e, f.joined(separator: "/"))
         }.sorted { ($0.folder, $1.entry.date) < ($1.folder, $0.entry.date) }
+    }
+
+    /// Crée les dossiers du profil qui manquent, vides. Renvoie leur nombre et les refus.
+    static func createTree(_ p: Profile, in root: URL) -> (Int, [String]) {
+        let fm = FileManager.default
+        var n = 0, errors: [String] = []
+        for s in p.shelves where Shelf.clean(s.path) == s.path {
+            var dir = root
+            for part in s.path.split(separator: "/") {
+                dir.appendPathComponent(String(part), isDirectory: true)
+                if fm.fileExists(atPath: dir.path) { continue }
+                do { try fm.createDirectory(at: dir, withIntermediateDirectories: false); n += 1 }
+                catch { errors.append("\(s.path) : \(error.localizedDescription)"); break }
+            }
+        }
+        return (n, errors)
     }
 
     // MARK: Déplacement

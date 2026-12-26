@@ -95,6 +95,8 @@ final class DiskScan {
         return r.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
     }
 
+    /// Dossier de carte mémoire ou lot extrait d'une carte.
+    static func isPhotoCard(_ name: String) -> Bool { matches(card, "/\(name)/") }
     static func isSensitive(_ name: String) -> Bool { matches(sensitiveNames, name) }
 
     private final class Sink {

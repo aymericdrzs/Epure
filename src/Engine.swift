@@ -84,6 +84,8 @@ struct Installed {
         roots.forEach { visit($0, 0) }
         return r
     }
+    /// Présents dans trop d'identifiants pour relier deux apps entre elles.
+    private static let vague: Set<String> = ["desktop", "client", "helper", "launcher", "agent", "macos", "mobile", "player", "browser", "studio", "editor", "electron"]
     /// Volontairement large : au moindre doute, l'app est considérée comme présente.
     func owns(_ folder: String) -> Bool {
         let low = folder.lowercased()
@@ -99,7 +101,7 @@ struct Installed {
             if (n.count >= 4 && a.contains(n)) || (a.count >= 5 && n.contains(a)) { return true }
         }
         return ids.contains { $0.split(separator: ".").contains { c in
-            let c = Installed.norm(String(c)); return c == n || (c.count >= 5 && n.contains(c)) } }
+            let c = Installed.norm(String(c)); return c == n || (c.count >= 5 && !Installed.vague.contains(c) && n.contains(c)) } }
     }
 }
 
@@ -157,7 +159,7 @@ final class Engine {
         "MobileSync", "CloudDocs", "Knowledge", "FileProvider", "AddressBook", "CallHistoryDB", "FaceTime",
         "CallHistoryTransactions", "DifferentialPrivacy", "Caches", "Dock", "CrashReporter", "Animoji", "icdd", "SyncServices",
         "Music", "TV", "App Store", "Automator", "ControlCenter", "Spotlight", "DiskImages", "SESStorage",
-        "IntelligenceFlow", "CampoUIInternal", "contactsd", "appplaceholdersyncd", "Chromium", "CEF", "Temp",
+        "IntelligenceFlow", "CampoUIInternal", "contactsd", "appplaceholdersyncd", "Chromium", "CEF", "Temp", "networkserviceproxy",
     ]
     private static let standardHome: Set<String> = [
         "Library", "Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures", "Public", "Applications", ".Trash",
@@ -230,7 +232,11 @@ final class Engine {
                 }
             }
         }
-        items += leftovers(dirs, kids[support] ?? [], apps)
+        // Les petits dossiers ne sont pas mesurés par l'analyse : ils le sont ici.
+        let listed = Set(kids[support] ?? [])
+        let small = ((try? FileManager.default.contentsOfDirectory(atPath: support)) ?? []).map { support + "/" + $0 }
+            .filter { !listed.contains($0) && !base($0).hasPrefix(".") && !apps.owns(base($0)) }
+        items += leftovers(dirs, (kids[support] ?? []) + small, apps)
 
         // Jeux Steam, avec leur fiche d'installation
         let steam = support + "/Steam/steamapps"
@@ -386,10 +392,12 @@ final class Engine {
         for p in supportDirs {
             let n = (p as NSString).lastPathComponent, norm = Installed.norm(n)
             if Engine.identifier(n) != nil || n.lowercased().hasPrefix("com.apple") || Engine.appleSupport.contains(n) || apps.owns(n) { continue }
-            if norm.count >= 4, let key = found.first(where: { $0.value.names.contains { Installed.norm($0).hasPrefix(norm) } })?.key {
-                found[key]!.paths.append(p); found[key]!.places.insert("données"); found[key]!.size += dirs[p]!
-            } else {
-                plain.append(Item(.leftovers, n, "App introuvable. Sauvegardes de jeu ou réglages possibles, à cocher vous-même", .check, [p], dirs[p]!, owner: n))
+            guard let size = dirs[p] ?? measure(p) else { continue }
+            let vendor = found.keys.first { let v = Installed.norm(String($0.split(separator: ".")[1])); return v.count >= 5 && norm.hasPrefix(v) }
+            if norm.count >= 4, let key = found.first(where: { $0.value.names.contains { Installed.norm($0).hasPrefix(norm) } })?.key ?? vendor {
+                found[key]!.paths.append(p); found[key]!.places.insert("données"); found[key]!.size += size
+            } else if size >= scale {
+                plain.append(Item(.leftovers, n, "App introuvable. Sauvegardes de jeu ou réglages possibles, à cocher vous-même", .check, [p], size, owner: n))
             }
         }
         plain.forEach { $0.bulk = false }

@@ -22,6 +22,8 @@ final class Purgeable {
     let locked: Bool
     /// Ce qui doit être resté identique pour que la proposition soit encore valable.
     let own: [Stamp], twins: [Stamp]
+    /// Réglages, caches et données qu'une application garde hors de son propre fichier.
+    var residues: [Residue] = []
     init(_ k: PurgeKind, _ p: String, _ r: String, _ s: UInt64, folder: Bool, own: [Stamp], twins: [Stamp] = [], locked: Bool = false) {
         kind = k; path = p; reason = r; size = s; isFolder = folder; self.own = own; self.twins = twins; self.locked = locked; selected = k.proven && !locked
     }
@@ -44,7 +46,10 @@ protocol PurgeSource: AnyObject {
     func scan() -> [Purgeable]?
     /// Nombre d'éléments retirés, taille, et raisons de ceux qui sont restés.
     func discard(_ items: [Purgeable]) -> (Int, UInt64, [String])
+    /// Après le retrait : ce qui a été vérifié, à dire à l'utilisateur, et ce qui est encore là.
+    var report: (text: String, left: [String])? { get }
 }
+extension PurgeSource { var report: (text: String, left: [String])? { nil } }
 
 /// Table des matières d'un .zip : noms, tailles et sommes de contrôle, sans rien décompresser.
 enum ZipIndex {

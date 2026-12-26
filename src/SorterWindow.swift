@@ -9,14 +9,19 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 
     private var source = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
     private var destination: URL?
-    private var shelves: [Shelf], entries: [Entry] = [], groups: [Group] = []
+    private var profile: Profile, entries: [Entry] = [], groups: [Group] = []
 
     private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 660),
                                   styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
     private let headline = NSTextField(labelWithString: ""), subtitle = NSTextField(labelWithString: "")
     private let table = NSTableView(), outline = NSOutlineView()
     private let nameField = NSTextField(), extField = NSTextField(), wordField = NSTextField()
-    private let datePopup = NSPopUpButton()
+    private let datePopup = NSPopUpButton(), profilePopup = NSPopUpButton()
+    private let treeButton = NSButton(title: "Créer les dossiers…", target: nil, action: nil), resetButton = NSButton(title: "Rétablir", target: nil, action: nil)
+    private var shelves: [Shelf] { get { profile.shelves } set { profile.shelves = newValue } }
+    private let store_ = ProfileStore.shared
+    /// Téléchargements et les disques gardent chacun leur profil.
+    private var isDownloads: Bool { source.standardizedFileURL == FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0].standardizedFileURL }
     private let wallpaperCheck = NSButton(checkboxWithTitle: "Grandes images au format écran", target: nil, action: nil)
     private let undoButton = NSButton(title: "Annuler le dernier rangement", target: nil, action: nil)
     private let sortButton = NSButton(title: "Ranger", target: nil, action: nil)
@@ -28,13 +33,9 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     private static let journalURL = folder.appendingPathComponent("dernier-rangement.json")
 
     override init() {
-        shelves = SorterWindow.savedShelves
+        profile = ProfileStore.shared.current(downloads: true)
         super.init()
         build()
-    }
-
-    static var savedShelves: [Shelf] {
-        UserDefaults.standard.data(forKey: "arborescence").flatMap { try? JSONDecoder().decode([Shelf].self, from: $0) } ?? Shelf.defaults
     }
 
     static var automatic: Bool {
@@ -45,11 +46,11 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     /// Rangement sans fenêtre, demandé par l'utilisateur à chaque ouverture. Les fichiers très récents attendent.
     func sortDownloadsSilently(_ done: @escaping (Int, [String]) -> Void) {
         guard !busy else { return }
-        let src = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0], list = shelves, m = mode
+        let src = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0], p = store_.current(downloads: true)
         setBusy(true, "Rangement en cours")
         DispatchQueue.global(qos: .utility).async {
-            let found = (try? Sorter.read(src, shelves: list)) ?? []
-            let moves = Sorter.plan(found.filter { $0.date.timeIntervalSinceNow < -120 }, list, m)
+            let found = (try? Sorter.read(src, p)) ?? []
+            let moves = Sorter.plan(found.filter { $0.date.timeIntervalSinceNow < -120 }, p)
             var n = 0, errors: [String] = []
             if !moves.isEmpty {
                 do {
@@ -69,6 +70,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
         window.makeKeyAndOrderFront(nil)
         if busy { return }
         if let u = url { source = u; destination = nil }
+        if store_.current(downloads: isDownloads) != profile { use(store_.current(downloads: isDownloads)) }
         reload()
     }
 
@@ -103,12 +105,14 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
         let left = scroller(table), right = scroller(outline)
 
         func button(_ b: NSButton, _ a: Selector) { b.target = self; b.action = a; b.bezelStyle = .rounded }
-        let add = NSButton(title: "Ajouter", target: nil, action: nil), reset = NSButton(title: "Rétablir", target: nil, action: nil)
+        let add = NSButton(title: "Ajouter", target: nil, action: nil), reset = resetButton
         button(add, #selector(addShelf)); button(subButton, #selector(addSub)); button(removeButton, #selector(removeShelf)); button(reset, #selector(resetShelves))
         for b in [add, subButton, removeButton, reset] { b.controlSize = .small; b.font = .systemFont(ofSize: 11) }
         button(undoButton, #selector(undoLast)); button(sortButton, #selector(confirmSort)); button(destButton, #selector(chooseDestination))
         DateMode.allCases.forEach { datePopup.addItem(withTitle: $0.title) }
-        datePopup.selectItem(at: UserDefaults.standard.integer(forKey: "dates"))
+        datePopup.autoenablesItems = false; profilePopup.autoenablesItems = false
+        profilePopup.target = self; profilePopup.action = #selector(profileChanged); profilePopup.setAccessibilityLabel("Profil")
+        button(treeButton, #selector(createFolders)); treeButton.controlSize = .small; treeButton.font = .systemFont(ofSize: 11)
         datePopup.target = self; datePopup.action = #selector(dateChanged)
         wallpaperCheck.target = self; wallpaperCheck.action = #selector(edited)
 
@@ -120,8 +124,9 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
             f.widthAnchor.constraint(equalToConstant: 300).isActive = true
             return s
         }
-        let treeTitle = NSTextField(labelWithString: "Arborescence"); treeTitle.font = .systemFont(ofSize: 13, weight: .semibold)
-        let editor = NSStackView(views: [treeTitle, left, NSStackView(views: [add, subButton, removeButton, reset]),
+        let treeTitle = NSTextField(labelWithString: "Profil"); treeTitle.font = .systemFont(ofSize: 13, weight: .semibold)
+        let head = NSStackView(views: [treeTitle, profilePopup]); profilePopup.setContentHuggingPriority(.init(1), for: .horizontal); profilePopup.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+        let editor = NSStackView(views: [head, left, NSStackView(views: [add, subButton, removeButton, reset]), treeButton,
                                          labelled("Nom du dossier", nameField, "Ex. Images/Affiches"),
                                          labelled("Types de fichiers", extField, "Ex. jpg, png"),
                                          labelled("Mots-clés dans le nom ou le site d’origine", wordField, "Ex. affiche, poster"), wallpaperCheck])
@@ -139,7 +144,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
             editor.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 20),
             editor.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
             editor.widthAnchor.constraint(equalToConstant: 300),
-            left.widthAnchor.constraint(equalToConstant: 300),
+            left.widthAnchor.constraint(equalToConstant: 300), head.widthAnchor.constraint(equalToConstant: 300),
             right.topAnchor.constraint(equalTo: editor.topAnchor),
             right.leadingAnchor.constraint(equalTo: editor.trailingAnchor, constant: 20),
             right.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -12),
@@ -149,7 +154,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
             footer.trailingAnchor.constraint(equalTo: headline.trailingAnchor),
             footer.bottomAnchor.constraint(equalTo: c.bottomAnchor, constant: -18),
         ])
-        table.reloadData(); table.selectRowIndexes([0], byExtendingSelection: false); fillEditor()
+        fillProfiles(); table.reloadData(); table.selectRowIndexes([0], byExtendingSelection: false); fillEditor()
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool { !busy }
@@ -169,11 +174,11 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     }
 
     private func reload() {
-        let src = source, list = shelves
+        let src = source, p = profile
         setBusy(true, "Lecture de \(name(src))")
         subtitle.stringValue = src.path
         DispatchQueue.global(qos: .userInitiated).async {
-            let r = Result { try Sorter.read(src, shelves: list) }
+            let r = Result { try Sorter.read(src, p) }
             DispatchQueue.main.async {
                 self.entries = (try? r.get()) ?? []
                 self.setBusy(false); self.replan()
@@ -183,11 +188,11 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     }
 
     private func name(_ u: URL) -> String { FileManager.default.displayName(atPath: u.path) }
-    private var mode: DateMode { DateMode(rawValue: datePopup.indexOfSelectedItem) ?? .none }
 
     private func replan() {
         let off = Set(groups.flatMap { $0.moves }.filter { !$0.selected }.map { $0.entry.url })
-        let moves = Sorter.plan(entries, shelves, mode)
+        let moves = Sorter.plan(entries, profile)
+        aside = entries.count - moves.count
         moves.forEach { if off.contains($0.entry.url) { $0.selected = false } }
         groups = Dictionary(grouping: moves) { $0.folder }.map { Group($0.key, $0.value) }.sorted { $0.folder < $1.folder }
         outline.reloadData()
@@ -196,6 +201,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
         refreshButtons()
     }
 
+    private var aside = 0       // sans place dans ce profil
     private var chosen: [Move] { groups.flatMap { $0.moves }.filter { $0.selected } }
 
     private func refreshButtons() {
@@ -203,16 +209,109 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
         if !busy {
             subtitle.stringValue = entries.isEmpty ? "Rien à ranger dans ce dossier"
                 : "\(c.count) élément\(c.count > 1 ? "s" : "") à ranger, \(octets(c.reduce(0) { $0 + $1.entry.size })). Décochez ce qui doit rester en place."
+                    + (aside > 0 ? " \(aside) sans place dans ce profil, laissé\(aside > 1 ? "s" : "") ici." : "")
         }
         sortButton.isEnabled = !busy && !c.isEmpty
         undoButton.isEnabled = !busy && FileManager.default.fileExists(atPath: SorterWindow.journalURL.path)
         destButton.title = destination.map { "Vers : \(name($0))" } ?? "Vers : même dossier"
         for b in [destButton, removeButton, subButton] as [NSControl] { b.isEnabled = !busy }
-        datePopup.isEnabled = !busy; table.isEnabled = !busy
-        for f in [nameField, extField, wordField] { f.isEnabled = !busy }
+        datePopup.isEnabled = !busy; profilePopup.isEnabled = !busy; treeButton.isEnabled = !busy && profile.kind != .calendar; resetButton.isEnabled = !busy && profile.builtin != nil; table.isEnabled = !busy
+        for f in [extField, wordField] { f.isEnabled = !busy }
+        nameField.isEnabled = !busy && !(shelves.indices.contains(table.selectedRow) && shelves[table.selectedRow].path.isEmpty)
     }
 
-    @objc private func dateChanged() { UserDefaults.standard.set(datePopup.indexOfSelectedItem, forKey: "dates"); replan() }
+    @objc private func dateChanged() { profile.dates = DateMode(rawValue: datePopup.indexOfSelectedItem) ?? .none; store() }
+
+    // MARK: Profils
+
+    private func fillProfiles() {
+        profilePopup.removeAllItems()
+        for p in store_.all { profilePopup.addItem(withTitle: p.name); profilePopup.lastItem!.representedObject = p.id }
+        profilePopup.menu!.addItem(.separator())
+        for (tag, t) in [(1, "Copier l’arborescence d’un disque…"), (2, "Dupliquer ce profil…"), (3, "Renommer ce profil…"), (4, "Supprimer ce profil…")] {
+            profilePopup.addItem(withTitle: t); profilePopup.lastItem!.tag = tag
+            if tag > 2 { profilePopup.lastItem!.isEnabled = profile.builtin == nil }
+        }
+        selectProfile()
+        datePopup.selectItem(at: profile.dates.rawValue)
+        datePopup.item(at: 0)!.isEnabled = profile.kind != .calendar      // une archive par date a toujours une date
+    }
+    private func selectProfile() { if let i = profilePopup.itemArray.firstIndex(where: { $0.representedObject as? String == profile.id }) { profilePopup.selectItem(at: i) } }
+
+    private func use(_ p: Profile) {
+        profile = p; groups = []
+        fillProfiles(); table.reloadData(); table.selectRowIndexes([0], byExtendingSelection: false); table.scrollRowToVisible(0); fillEditor()
+    }
+
+    @objc private func profileChanged() {
+        window.makeFirstResponder(nil)
+        let tag = profilePopup.selectedItem?.tag ?? 0, id = profilePopup.selectedItem?.representedObject as? String
+        selectProfile()
+        guard !busy else { return }
+        switch tag {
+        case 1: copyTree()
+        case 2: ask("Dupliquer « \(profile.name) »", profile.name + " copie") { var p = self.profile; p.id = UUID().uuidString; p.name = $0; self.adopt(p) }
+        case 3: ask("Renommer ce profil", profile.name) { var p = self.profile; p.name = $0; self.adopt(p) }
+        case 4:
+            let a = NSAlert(); a.messageText = "Supprimer le profil « \(profile.name) » ?"
+            a.informativeText = "Seule la façon de ranger est oubliée. Aucun dossier ni fichier n’est touché."
+            a.addButton(withTitle: "Supprimer"); a.addButton(withTitle: "Annuler")
+            a.beginSheetModal(for: window) { r in
+                guard r == .alertFirstButtonReturn else { return }
+                self.store_.delete(self.profile.id); self.use(self.store_.current(downloads: self.isDownloads)); self.reload()
+            }
+        default:
+            guard let p = store_.all.first(where: { $0.id == id }), p.id != profile.id else { return }
+            store_.select(p.id, downloads: isDownloads); use(p); reload()
+        }
+    }
+
+    private func adopt(_ p: Profile) { store_.save(p); store_.select(p.id, downloads: isDownloads); use(p); reload() }
+
+    private func ask(_ title: String, _ value: String, _ done: @escaping (String) -> Void) {
+        let a = NSAlert(), f = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        a.messageText = title; f.stringValue = value; f.setAccessibilityLabel("Nom du profil"); a.accessoryView = f; a.window.initialFirstResponder = f
+        a.addButton(withTitle: "Enregistrer"); a.addButton(withTitle: "Annuler")
+        a.beginSheetModal(for: window) { r in
+            let n = f.stringValue.trimmingCharacters(in: .whitespaces)
+            if r == .alertFirstButtonReturn, !n.isEmpty { done(n) }
+        }
+    }
+
+    private func copyTree() {
+        let p = NSOpenPanel()
+        p.canChooseDirectories = true; p.canChooseFiles = false; p.allowsMultipleSelection = true; p.prompt = "Copier l’arborescence"
+        p.message = "Choisissez un ou plusieurs disques ou dossiers. Seuls les noms des dossiers sont retenus, et uniquement sur ce Mac."
+        p.directoryURL = URL(fileURLWithPath: "/Volumes")
+        guard p.runModal() == .OK, !p.urls.isEmpty else { return }
+        let roots = p.urls
+        setBusy(true, "Lecture de l’arborescence")
+        DispatchQueue.global(qos: .userInitiated).async {
+            let made = Profile.copy(of: roots, name: roots.map { $0.lastPathComponent }.joined(separator: " + "))
+            DispatchQueue.main.async {
+                self.setBusy(false); self.replan()
+                if made.shelves.isEmpty { return self.alert("Aucun dossier trouvé", "Ce disque est vide, ou macOS en a refusé la lecture.") }
+                self.ask("Nouveau profil : \(made.shelves.count) dossiers", made.name) { var p = made; p.name = $0; self.adopt(p) }
+            }
+        }
+    }
+
+    @objc private func createFolders() {
+        window.makeFirstResponder(nil)
+        let root = destination ?? source, p = profile, a = NSAlert()
+        guard !busy else { return }
+        a.messageText = "Créer l’arborescence « \(p.name) » ?"
+        a.informativeText = "Les \(p.shelves.count) dossiers du profil seront créés, vides, dans \(root.path). Ceux qui existent déjà ne changent pas."
+        a.addButton(withTitle: "Créer"); a.addButton(withTitle: "Annuler")
+        a.beginSheetModal(for: window) { r in
+            guard r == .alertFirstButtonReturn else { return }
+            self.setBusy(true, "Création des dossiers")
+            DispatchQueue.global(qos: .userInitiated).async {
+                let (n, errors) = Sorter.createTree(p, in: root)
+                DispatchQueue.main.async { self.finished("\(n) dossier\(n > 1 ? "s" : "") créé\(n > 1 ? "s" : "")", errors) }
+            }
+        }
+    }
 
     @objc private func chooseDestination() {
         let p = NSOpenPanel()
@@ -227,13 +326,15 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     // MARK: Arborescence
 
     private func store() {
-        if let d = try? JSONEncoder().encode(shelves) { UserDefaults.standard.set(d, forKey: "arborescence") }
+        store_.save(profile)
         replan()
     }
 
     private func fillEditor() {
         let r = table.selectedRow, s = shelves.indices.contains(r) ? shelves[r] : nil
-        nameField.stringValue = s?.path ?? ""; extField.stringValue = s?.exts.joined(separator: ", ") ?? ""
+        nameField.stringValue = s?.path ?? ""; nameField.isEnabled = !busy && s?.path.isEmpty != true
+        nameField.placeholderString = s?.path.isEmpty == true ? "Directement dans le dossier de la période" : "Ex. Images/Affiches"
+        extField.stringValue = s?.exts.joined(separator: ", ") ?? ""
         wordField.stringValue = s?.words.joined(separator: ", ") ?? ""; wallpaperCheck.state = s?.wallpaper == true ? .on : .off
     }
 
@@ -246,7 +347,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     @objc private func edited() {
         let r = table.selectedRow
         guard !busy, shelves.indices.contains(r) else { return }
-        guard let path = Shelf.clean(nameField.stringValue),
+        guard let path = shelves[r].path.isEmpty ? "" : Shelf.clean(nameField.stringValue),
               !shelves.enumerated().contains(where: { $0.offset != r && $0.element.path.lowercased() == path.lowercased() }) else {
             NSSound.beep(); fillEditor(); return
         }
@@ -255,7 +356,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
         guard new != shelves[r] else { return }
         let old = shelves[r].path
         shelves[r] = new
-        if old != path { for i in shelves.indices where shelves[i].path.hasPrefix(old + "/") { shelves[i].path = path + shelves[i].path.dropFirst(old.count) } }
+        if old != path, !old.isEmpty { for i in shelves.indices where shelves[i].path.hasPrefix(old + "/") { shelves[i].path = path + shelves[i].path.dropFirst(old.count) } }
         table.reloadData(); table.selectRowIndexes([r], byExtendingSelection: false)
         store()
     }
@@ -271,7 +372,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     @objc private func addSub() {
         window.makeFirstResponder(nil)
         let r = table.selectedRow; guard shelves.indices.contains(r) else { return }
-        insert(shelves[r].path + "/Nouveau dossier", at: r + 1)
+        insert((shelves[r].path.isEmpty ? "" : shelves[r].path + "/") + "Nouveau dossier", at: r + 1)
     }
     @objc private func removeShelf() {
         let r = table.selectedRow; guard shelves.indices.contains(r), shelves.count > 1 else { return }
@@ -279,13 +380,12 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
         table.reloadData(); table.selectRowIndexes([min(r, shelves.count - 1)], byExtendingSelection: false); fillEditor(); store()
     }
     @objc private func resetShelves() {
-        let a = NSAlert(); a.messageText = "Rétablir l’arborescence d’origine ?"
+        let a = NSAlert(); a.messageText = "Rétablir le profil « \(profile.name) » d’origine ?"
         a.informativeText = "Vos dossiers personnalisés seront retirés de la liste. Aucun fichier n’est touché."
         a.addButton(withTitle: "Rétablir"); a.addButton(withTitle: "Annuler")
         a.beginSheetModal(for: window) { r in
             guard r == .alertFirstButtonReturn else { return }
-            self.shelves = Shelf.defaults
-            self.table.reloadData(); self.table.selectRowIndexes([0], byExtendingSelection: false); self.fillEditor(); self.store()
+            if let b = self.profile.builtin { self.adopt(b) }
         }
     }
 
@@ -346,6 +446,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
             return c
         }()
         let f = cell.textField!
+        if shelves[row].path.isEmpty { f.stringValue = "Dossier de la période"; return cell }
         let parts = shelves[row].path.split(separator: "/")
         // Un sous-dossier s'affiche en retrait s'il suit son parent, sinon avec son chemin complet.
         let parent = parts.dropLast().joined(separator: "/")
@@ -375,7 +476,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
             row.check.setAccessibilityLabel("Tout cocher : " + g.folder)
         } else if let m = item as? Move {
             row.title.stringValue = m.entry.name; row.title.toolTip = m.entry.name
-            row.detail.stringValue = (m.entry.isFolder ? "Dossier, " : "") + "ajouté le " + SorterWindow.day.string(from: m.entry.date)
+            row.detail.stringValue = (m.entry.isFolder ? "Dossier, " : "") + (profile.kind == .calendar ? "daté du " + SorterWindow.day.string(from: m.entry.written) : "ajouté le " + SorterWindow.day.string(from: m.entry.date))
             row.size.stringValue = octets(m.entry.size); row.check.state = m.selected ? .on : .off
             row.check.setAccessibilityLabel(m.entry.name)
         }

@@ -14,7 +14,7 @@ struct PurgeMode {
         title: "Épurer Téléchargements", hint: { "\(total($0)) repérés. Seules les copies vérifiées sont cochées d’avance." },
         empty: "Rien à épurer : aucun doublon ni installateur inutile.", searching: "Recherche dans vos dossiers…", unit: "élément",
         note: "Si un projet Premiere ou InDesign utilise un de ces fichiers, il faudra le relier à l’autre exemplaire.") {
-        let s = PurgeScan(downloads: FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0].path, shelves: SorterWindow.savedShelves, apps: installedApps())
+        let s = PurgeScan(downloads: FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0].path, shelves: ProfileStore.shared.current(downloads: true).shelves + Shelf.defaults, apps: installedApps())
         s.appLocation = { id in
             NSWorkspace.shared.urlsForApplications(withBundleIdentifier: id).map { $0.path }.first { $0.contains("/Applications/") && !$0.contains("/.Trash/") }
         }
@@ -25,9 +25,7 @@ struct PurgeMode {
             "\(all.count) applications, \(total(all)), dont \(total(all.filter { $0.kind == .app })) pas ouvertes depuis 3 mois."
         },
         empty: "Aucune application trouvée.", searching: "Lecture des applications…", unit: "application",
-        note: "Vos documents ne sont pas touchés. Les réglages de ces apps restent sur le Mac : l’analyse principale les proposera ensuite comme résidus. Pour une app payante, vérifiez que vous pourrez la réinstaller.") {
-        let s = AppScan(); s.readContainers = hasFullDiskAccess(); return s
-    }
+        note: "Vos documents ne sont pas touchés. Pour une app payante, vérifiez que vous pourrez la réinstaller.") { AppScan() }
 }
 
 final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NSOutlineViewDelegate {
@@ -136,8 +134,12 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
             + (recent > 0 ? "\n\n\(recent) \(recent > 1 ? "ont" : "a") servi ou été installée\(recent > 1 ? "s" : "") il y a moins de 3 mois." : "")
             + "\n\n" + mode.note
         a.addButton(withTitle: "Mettre à la corbeille"); a.addButton(withTitle: "Annuler")
+        let apps = source as? AppScan, extra = apps?.residues(leaving: items) ?? []
+        let also = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+        if apps != nil { a.accessoryView = residueList(extra, also) }
         a.beginSheetModal(for: window) { r in
             guard r == .alertFirstButtonReturn else { return }
+            apps?.approved = also.state == .on ? Set(extra.map { $0.path }) : []
             self.trashing = true; self.refresh(); self.subtitle.stringValue = "Mise à la corbeille…"
             DispatchQueue.global(qos: .userInitiated).async {
                 let (n, size, errors) = source.discard(items)
@@ -150,11 +152,39 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
                     if let w = self.whenIdle { return w() }
                     let d = NSAlert()
                     d.messageText = "\(n) \(self.mode.unit)\(n > 1 ? "s" : "") à la corbeille, \(octets(size))"
-                    d.informativeText = errors.isEmpty ? "Videz la corbeille pour libérer l’espace." : "Restés en place (\(errors.count)) :\n" + errors.prefix(5).joined(separator: "\n")
-                    d.beginSheetModal(for: self.window)
+                    d.informativeText = [source.report?.text, errors.isEmpty ? "Videz la corbeille pour libérer l’espace." : "Restés en place (\(errors.count)) :\n" + errors.prefix(5).joined(separator: "\n")]
+                        .compactMap { $0 }.joined(separator: "\n\n")
+                    let left = source.report?.left ?? []
+                    d.addButton(withTitle: "OK")
+                    if !left.isEmpty { d.addButton(withTitle: "Montrer ce qui reste") }
+                    d.beginSheetModal(for: self.window) { r in
+                        if r == .alertSecondButtonReturn { NSWorkspace.shared.activateFileViewerSelecting(left.map { URL(fileURLWithPath: $0) }) }
+                    }
                 }
             }
         }
+    }
+
+    /// Liste complète de ce que l'app laisse derrière elle, avec une case pour tout retirer.
+    private func residueList(_ r: [Residue], _ also: NSButton) -> NSView {
+        let free = r.filter { $0.removable }, home = NSHomeDirectory()
+        also.title = free.isEmpty ? "Aucun fichier résiduel trouvé" : "Retirer aussi \(free.count) fichier\(free.count > 1 ? "s" : "") et dossier\(free.count > 1 ? "s" : "") résiduel\(free.count > 1 ? "s" : ""), \(octets(free.reduce(0) { $0 + $1.size }))"
+        also.state = free.isEmpty ? .off : .on; also.isEnabled = !free.isEmpty; also.sizeToFit()
+        let box = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: r.isEmpty ? 22 : 190))
+        also.frame = NSRect(x: 0, y: box.frame.height - 20, width: 460, height: 20); box.addSubview(also)
+        if r.isEmpty { return box }
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 34, width: 460, height: 130)), text = NSTextView(frame: NSRect(x: 0, y: 0, width: 440, height: 130))
+        text.string = r.map { x in
+            octets(x.size) + "   " + (x.path.hasPrefix(home + "/") ? "~" + x.path.dropFirst(home.count) : x.path) + (x.note.map { "   (\($0))" } ?? "")
+        }.joined(separator: "\n")
+        text.isEditable = false; text.font = .systemFont(ofSize: 11); text.textColor = .secondaryLabelColor; text.drawsBackground = false
+        text.isVerticallyResizable = true; text.autoresizingMask = [.width]; text.setAccessibilityLabel("Fichiers résiduels")
+        scroll.documentView = text; scroll.hasVerticalScroller = true; scroll.borderType = .lineBorder; scroll.drawsBackground = false
+        box.addSubview(scroll)
+        let warn = NSTextField(wrappingLabelWithString: "Ces dossiers peuvent contenir vos réglages, des sauvegardes de jeu ou des projets de l’app.")
+        warn.font = .systemFont(ofSize: 11); warn.textColor = .secondaryLabelColor; warn.frame = NSRect(x: 0, y: 0, width: 460, height: 30)
+        box.addSubview(warn)
+        return box
     }
 
     // MARK: Liste

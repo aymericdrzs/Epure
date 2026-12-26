@@ -42,6 +42,13 @@ Chaque suppression propose la corbeille ou la suppression définitive. Les rési
 
 Le menu Rangement trie Téléchargements, ou un autre dossier, par type et par date d'ajout : typographies, films, fonds d'écran, memes, documents importants, etc.
 
+- Des profils au choix, un pour Téléchargements et un pour les disques :
+  - **Épure** : dossiers par type et mots-clés
+  - **Bureautique : année, mois** et **année, mois, semaine** : les documents de bureau classés selon la date écrite dans leur nom, sinon leur dernière modification
+  - **Copie d'un disque** : reprend l'arborescence d'un ou plusieurs disques sur trois niveaux, y range par nom et par type, et laisse en place ce qui n'y a pas sa place
+- Un bouton pour créer d'avance tous les dossiers d'un profil sur un disque neuf
+- Les profils restent sur votre Mac, dans `~/Library/Application Support/Épure/profils.json`
+- Les cartes photo (DCIM, « Fournée »…) ne sont jamais déplacées
 - Une arborescence modifiable : dossiers, sous-dossiers, types de fichiers et mots-clés, cherchés dans le nom et le site d'origine
 - Un aperçu avant tout déplacement, où l'on décoche ce qui doit rester en place
 - Rien n'est supprimé ni remplacé, et le dernier rangement peut être annulé
@@ -70,7 +77,8 @@ Le menu Rangement > Toutes les applications liste chaque app installée, de la p
 - Les apps Adobe, celles qui ont leur propre désinstalleur, qui demandent un mot de passe ou qui sont ouvertes n'ont pas de case à cocher : la marche à suivre est indiquée
 - Les suites à désinstalleur (DaVinci Resolve…) comptent pour une seule ligne
 - Les apps intégrées à macOS ne sont pas listées
-- Les réglages laissés par une app retirée apparaissent ensuite dans les résidus de l'analyse principale
+- Les fichiers résiduels de l'app (réglages, caches, données, conteneurs, lancements automatiques) sont listés dans la confirmation et partent avec elle. Épure refait ensuite la recherche et dit ce qui reste
+- Ce qu'une autre app utilise encore n'est jamais retiré ; ce qui demande un mot de passe et les dossiers personnels sont seulement signalés
 
 ## Analyser un disque dur
 
@@ -90,8 +98,9 @@ Le menu Rangement > Analyser un disque dur montre ce que contient un disque exte
 - `src/scanner.c` : parcours du disque
 - `src/Engine.swift` : classement et suppression
 - `src/Sorter.swift` : tri et annulation
+- `src/Profiles.swift` : profils de rangement
 - `src/DiskScan.swift` : analyse de disque et doublons
 - `src/Purge.swift` : épuration de Téléchargements
-- `src/Apps.swift` : inventaire des applications
+- `src/Apps.swift`, `src/Residues.swift` : inventaire des applications et de leurs résidus
 - `src/App.swift`, `src/SorterWindow.swift`, `src/DiskWindow.swift`, `src/PurgeWindow.swift` : interface
 - `icon.swift` : dessin de l'icône
