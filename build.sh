@@ -8,7 +8,7 @@ CC=(clang -Os -Wall -Wextra -c src/scanner.c)
 SW=(-swift-version 5 -import-objc-header src/scanner.h)
 if [[ "$1" == test ]]; then
   $CC -o build/scanner.o
-  swiftc -O $SW build/scanner.o src/Engine.swift tests/main.swift -o build/tests && exec build/tests
+  swiftc -O $SW build/scanner.o src/Engine.swift src/Sorter.swift tests/tri.swift tests/main.swift -o build/tests && exec build/tests
 fi
 A=build/Epure.app
 rm -rf $A; mkdir -p $A/Contents/{MacOS,Resources} build/Epure.iconset
@@ -18,7 +18,7 @@ for arch in arm64 x86_64; do
   (
   T=$arch-apple-macos13.0
   $CC -target $T -o build/scanner-$arch.o
-  swiftc -Osize -target $T $SW build/scanner-$arch.o src/Engine.swift src/App.swift src/main.swift -o build/Epure-$arch
+  swiftc -Osize -target $T $SW build/scanner-$arch.o src/Engine.swift src/Sorter.swift src/App.swift src/SorterWindow.swift src/main.swift -o build/Epure-$arch
   ) & pids+=($!)
 done
 for p in $pids; do wait $p; done

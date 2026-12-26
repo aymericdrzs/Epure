@@ -83,6 +83,8 @@ final class RowView: NSTableCellView {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOutlineViewDataSource, NSOutlineViewDelegate {
     private let engine = Engine()
     private var sections: [Section] = []
+    private var sorterLoaded = false
+    private lazy var sorter: SorterWindow = { sorterLoaded = true; return SorterWindow() }()
     private var timer: Timer?
     private var busy = false
     private var deleting = false
@@ -102,6 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     private let residueButton = NSButton(title: "Cocher les résidus", target: nil, action: nil)
     private let intro = NSTextField(wrappingLabelWithString: "")
     private let startButton = NSButton(title: "Lancer l’analyse", target: nil, action: nil)
+    private let sortHomeButton = NSButton(title: "Ranger Téléchargements", target: nil, action: nil)
     private let settingsButton = NSButton(title: "Ouvrir les réglages", target: nil, action: nil)
     private var welcome: NSStackView!
 
@@ -111,6 +114,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if mustFinishDeleting() { return .terminateCancel }
+        if sorterLoaded && sorter.busy {   // finir le rangement en cours, puis quitter
+            sorter.whenIdle = { NSApp.terminate(nil) }
+            return .terminateCancel
+        }
         return .terminateNow   // une analyse ne fait que lire : rien à terminer proprement
     }
     func windowShouldClose(_ sender: NSWindow) -> Bool { !mustFinishDeleting() }
@@ -144,7 +151,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         menu.addItem(.separator())
         menu.addItem(withTitle: "Fermer", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         menu.addItem(withTitle: "Quitter Épure", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        appItem.submenu = menu; main.addItem(appItem); NSApp.mainMenu = main
+        appItem.submenu = menu; main.addItem(appItem)
+        // Sans ce menu, copier et coller ne marchent pas dans les champs de texte.
+        let editItem = NSMenuItem(), edit = NSMenu(title: "Édition")
+        for (t, a, k) in [("Couper", "cut:", "x"), ("Copier", "copy:", "c"), ("Coller", "paste:", "v"), ("Tout sélectionner", "selectAll:", "a")] {
+            edit.addItem(withTitle: t, action: Selector((a)), keyEquivalent: k)
+        }
+        editItem.submenu = edit; main.addItem(editItem)
+        let sortItem = NSMenuItem(), sort = NSMenu(title: "Rangement")
+        sort.addItem(withTitle: "Ranger Téléchargements…", action: #selector(sortDownloads), keyEquivalent: "t").target = self
+        sort.addItem(withTitle: "Ranger un autre dossier…", action: #selector(sortOther), keyEquivalent: "o").target = self
+        sortItem.submenu = sort; main.addItem(sortItem)
+        NSApp.mainMenu = main
     }
 
     private func buildWindow() {
@@ -185,8 +203,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         intro.font = .systemFont(ofSize: 14); intro.preferredMaxLayoutWidth = 460
         startButton.target = self; startButton.action = #selector(startScan); startButton.keyEquivalent = "\r"
         settingsButton.target = self; settingsButton.action = #selector(openSettings)
-        for b in [startButton, settingsButton] { b.bezelStyle = .rounded; b.controlSize = .large }
-        welcome = NSStackView(views: [intro, NSStackView(views: [startButton, settingsButton])])
+        sortHomeButton.target = self; sortHomeButton.action = #selector(sortDownloads)
+        for b in [startButton, sortHomeButton, settingsButton] { b.bezelStyle = .rounded; b.controlSize = .large }
+        welcome = NSStackView(views: [intro, NSStackView(views: [startButton, sortHomeButton, settingsButton])])
         welcome.orientation = .vertical; welcome.alignment = .leading; welcome.spacing = 22
         welcome.isHidden = true
 
@@ -233,6 +252,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     @objc private func openSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
     }
+
+    // MARK: Rangement
+
+    @objc private func sortDownloads() { sorter.show(FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]) }
+    @objc private func sortOther() { sorter.chooseSource() }
 
     // MARK: Analyse
 

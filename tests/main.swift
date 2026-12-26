@@ -95,5 +95,6 @@ check(e.remove(res!, permanently: true).isEmpty && !res!.paths.contains { fm.fil
 check(e.remove(find("Jeu", .games)!, permanently: true).isEmpty && fm.fileExists(atPath: home + "/" + sup + "Steam/steamapps/common/Autre/a"), "autre jeu intact")
 check(e.remove(find("corbeille", .trash)!, permanently: false).isEmpty && (try! fm.contentsOfDirectory(atPath: home + "/.Trash")).isEmpty, "corbeille vidée")
 check(fm.fileExists(atPath: home + "/Precieux/garde"), "cible d'un lien symbolique intacte")
+testSorter(tmp + "/tri")
 try? fm.removeItem(atPath: tmp)
 print(failures == 0 ? "TOUT PASSE" : "\(failures) échec(s)"); exit(failures == 0 ? 0 : 1)

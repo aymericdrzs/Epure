@@ -15,6 +15,14 @@ if CommandLine.arguments.contains("--scan") {
     exit(0)
 }
 
+// `--ranger dossier` : aperçu du rangement en mode texte, sans rien déplacer.
+if let i = CommandLine.arguments.firstIndex(of: "--ranger"), i + 1 < CommandLine.arguments.count {
+    let u = URL(fileURLWithPath: CommandLine.arguments[i + 1])
+    guard Sorter.canSort(u), let e = try? Sorter.read(u, shelves: Shelf.defaults) else { print("Dossier refusé ou illisible"); exit(1) }
+    for m in Sorter.plan(e, Shelf.defaults, .none) { print("\(m.folder)\t\(m.entry.isFolder ? "[dossier] " : "")\(m.entry.name)") }
+    exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

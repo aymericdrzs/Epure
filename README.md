@@ -2,7 +2,7 @@
 
 # Épure
 
-Application macOS légère qui montre ce qui occupe inutilement le disque et aide à le supprimer.
+Application macOS légère qui montre ce qui occupe inutilement le disque, aide à le supprimer et range Téléchargements.
 
 - Vous lancez l'analyse, vous cochez, vous supprimez : rien n'est coché ni supprimé sans vous
 - Native (AppKit et un scanner en C) : environ 45 Mo de RAM fenêtre ouverte, 0 % CPU au repos
@@ -38,6 +38,15 @@ macOS masque la corbeille, les sauvegardes d'iPhone et d'autres dossiers. Pour l
 
 Chaque suppression propose la corbeille ou la suppression définitive. Les résidus sont une estimation : ceux qui peuvent contenir des sauvegardes de jeu ne sont jamais cochés en masse.
 
+## Ranger Téléchargements
+
+Le menu Rangement trie Téléchargements, ou un autre dossier, par type et par date d'ajout : typographies, films, fonds d'écran, memes, documents importants, etc.
+
+- Une arborescence modifiable : dossiers, sous-dossiers, types de fichiers et mots-clés, cherchés dans le nom et le site d'origine
+- Un aperçu avant tout déplacement, où l'on décoche ce qui doit rester en place
+- Rien n'est supprimé ni remplacé, et le dernier rangement peut être annulé
+- Les dossiers sont déplacés entiers ; seul le premier niveau est trié
+
 ## Développement
 
 ```bash
@@ -47,5 +56,6 @@ Chaque suppression propose la corbeille ou la suppression définitive. Les rési
 
 - `src/scanner.c` : parcours du disque
 - `src/Engine.swift` : classement et suppression
-- `src/App.swift` : interface
+- `src/Sorter.swift` : tri et annulation
+- `src/App.swift`, `src/SorterWindow.swift` : interface
 - `icon.swift` : dessin de l'icône
