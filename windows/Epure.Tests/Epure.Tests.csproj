@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><RootNamespace>Epure.Tests</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Epure.Core/Epure.Core.csproj" />
+    <EmbeddedResource Include="../../partage/exemples.json" LogicalName="exemples.json" />
+  </ItemGroup>
+</Project>

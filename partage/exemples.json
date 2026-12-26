@@ -1,0 +1,1843 @@
+[
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "film.MKV",
+    "to" : {
+      "epure" : "Films et vidéos",
+      "etudes" : "05 Bibliothèque/Films"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Facture EDF.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "03 Documents/Factures"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "cours.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "01 École/Cours"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "funny meme.jpg",
+    "to" : {
+      "epure" : "Memes",
+      "etudes" : "08 Memes"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "moi-même.jpg",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "05 Bibliothèque/Images"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Capture d’écran 2026-01-02 à 10.png",
+    "to" : {
+      "epure" : "Images/Captures d’écran",
+      "etudes" : "05 Bibliothèque/Images"
+    },
+    "wallpaper" : false,
+    "written" : "2026-01-02"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Capture d'ecran.png",
+    "to" : {
+      "epure" : "Images/Captures d’écran",
+      "etudes" : "05 Bibliothèque/Images"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "cool wallpaper.png",
+    "to" : {
+      "epure" : "Fonds d’écran",
+      "etudes" : "05 Bibliothèque/Fonds d’écran"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "a.otf",
+    "to" : {
+      "epure" : "Typographies",
+      "etudes" : "05 Bibliothèque/Typographies"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "x.zip",
+    "to" : {
+      "epure" : "Archives"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "inconnu.zzz",
+    "to" : {
+      "epure" : "Autres"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "sans extension",
+    "to" : {
+      "epure" : "Autres"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "cvs.txt",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "photo.jpg",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "05 Bibliothèque/Images"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Super Font.zip",
+    "to" : {
+      "epure" : "Typographies/À décompresser",
+      "etudes" : "05 Bibliothèque/Typographies/À décompresser"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "logo.icns",
+    "to" : {
+      "epure" : "Images/Icônes",
+      "etudes" : "09 Projets personnels/Logos"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "RELEVÉ de compte.PDF",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "relevé_de_notes_S1.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "01 École/Bulletins"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Attestation_de_domicile.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "03 Documents/Attestations"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "impots 2025.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "impôts.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "avis d'imposition.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "CV-Camille.docx",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "10 CV"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "cv.zip",
+    "to" : {
+      "epure" : "Archives",
+      "etudes" : "10 CV"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "lettre-de-motivation.odt",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "11 Stages et emploi/Candidatures"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "livre.epub",
+    "to" : {
+      "epure" : "Documents/Livres",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "budget.xlsx",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/Tableurs",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "soutenance.pptx",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/Présentations",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "maquette.psd",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "05 Bibliothèque/Mockups"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "affiche expo.ai",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "09 Projets personnels/Affiches et flyers"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "book.indd",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "02 Portfolio"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "piece.stl",
+    "to" : {
+      "epure" : "Modèles 3D"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "jeu.nds",
+    "to" : {
+      "epure" : "Jeux et ROM"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Setup.EXE",
+    "to" : {
+      "epure" : "Installateurs",
+      "etudes" : "05 Bibliothèque/Logiciels"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "installeur.msi",
+    "to" : {
+      "epure" : "Installateurs",
+      "etudes" : "05 Bibliothèque/Logiciels"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "archive.tar.gz",
+    "to" : {
+      "epure" : "Archives"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "script.py",
+    "to" : {
+      "epure" : "Code"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "page.html",
+    "to" : {
+      "epure" : "Code"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "son.wav",
+    "to" : {
+      "epure" : "Musique et sons",
+      "etudes" : "05 Bibliothèque/Sons"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "musique.mp3",
+    "to" : {
+      "epure" : "Musique et sons",
+      "etudes" : "05 Bibliothèque/Musique"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "chanson.flac",
+    "to" : {
+      "epure" : "Musique et sons",
+      "etudes" : "05 Bibliothèque/Musique"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Rapport de stage final.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "11 Stages et emploi/Conventions et rapports"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Convention de stage signée.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "11 Stages et emploi/Conventions et rapports"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Bulletin semestre 2.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "01 École/Bulletins"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "bulletin de paie juin.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "11 Stages et emploi"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "TD3 maths.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "exposé anglais.pptx",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/Présentations",
+      "etudes" : "01 École/Langues"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "JPO affiche.png",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "09 Projets personnels/Affiches et flyers"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Portfolio 2026.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "02 Portfolio"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "scan carnet.jpg",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "02 Portfolio/Scans"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Numérisation 12.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "02 Portfolio/Scans"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "qr code site.png",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "02 Portfolio/Réseaux sociaux"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "commande 4481.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Achats"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Reçu taxi.jpg",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "03 Documents/Achats"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "certificat médical.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Important",
+      "etudes" : "03 Documents/Attestations"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Ticket concert.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Billets et spectacles"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "livret de famille.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Famille"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "passeport.jpg",
+    "to" : {
+      "epure" : "Important",
+      "etudes" : "03 Documents/Identité"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Carte d'identité recto.png",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "03 Documents/Identité"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "inscription fac.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Inscriptions"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "bail studio.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Logement"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "état des lieux.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Logement"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "mutuelle.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Santé et assurance"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "signature.png",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "03 Documents/Signatures"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "billet SNCF.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Voyages"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "e-ticket.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Voyages"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "DSC_0042.NEF",
+    "to" : {
+      "epure" : "Images/Photos RAW",
+      "etudes" : "04 Photos"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "IMG_1.CR3",
+    "to" : {
+      "epure" : "Images/Photos RAW",
+      "etudes" : "04 Photos"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "mariage Léa.jpg",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "04 Photos/Événements"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "portrait noir et blanc.tif",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "04 Photos/Portraits"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "retouche ciel.psd",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "04 Photos/Retouches"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "istockphoto-12.jpg",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "05 Bibliothèque/Banque d’images"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "poster mockup.psd",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "05 Bibliothèque/Mockups"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "grunge texture.png",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "05 Bibliothèque/Textures"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "plug-in flou.zip",
+    "to" : {
+      "epure" : "Archives",
+      "etudes" : "05 Bibliothèque/Modules et extensions"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "LUT cinéma.cube",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "05 Bibliothèque/Modules et extensions"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "exposition Monet.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "06 Culture/Expositions"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "histoire de l'art chap 2.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "06 Culture/Histoire de l’art"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "moodboard été.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "06 Culture/Moodboards"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "sortie voile.jpg",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "07 Loisirs/Sorties"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "ski 2025.mp4",
+    "to" : {
+      "epure" : "Films et vidéos",
+      "etudes" : "07 Loisirs/Sport"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "logo club.svg",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "09 Projets personnels/Logos"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "montage v3.prproj",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "09 Projets personnels/Vidéos"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "fiche de paie.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "11 Stages et emploi"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "dessin.af",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "09 Projets personnels/Illustrations"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "scène.blend",
+    "to" : {
+      "epure" : "Modèles 3D",
+      "etudes" : "09 Projets personnels"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "polices.rar",
+    "to" : {
+      "epure" : "Typographies/À décompresser",
+      "etudes" : "05 Bibliothèque/Typographies/À décompresser"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "wallhaven-abc.jpg",
+    "to" : {
+      "epure" : "Fonds d’écran",
+      "etudes" : "05 Bibliothèque/Fonds d’écran"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Fond_d’écran.webp",
+    "to" : {
+      "epure" : "Fonds d’écran",
+      "etudes" : "05 Bibliothèque/Fonds d’écran"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Rapport 2025-02-03.docx",
+    "to" : {
+      "bureau-mois" : "2025/02 Février",
+      "bureau-semaine" : "2025/02 Février/Du 03 au 09 (semaine 6)",
+      "epure" : "Documents",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2025-02-03"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "2024.12.31 inventaire.xlsx",
+    "to" : {
+      "bureau-mois" : "2024/12 Décembre",
+      "bureau-semaine" : "2024/12 Décembre/Du 30 au 31 (semaine 1)",
+      "epure" : "Documents/Tableurs",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2024-12-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "scan_20260301_1012.pdf",
+    "to" : {
+      "bureau-mois" : "2026/03 Mars",
+      "bureau-semaine" : "2026/03 Mars/Le 01 (semaine 9)",
+      "epure" : "Documents/PDF",
+      "etudes" : "02 Portfolio/Scans"
+    },
+    "wallpaper" : false,
+    "written" : "2026-03-01"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "scan_20260301101259.pdf",
+    "to" : {
+      "bureau-mois" : "2026/03 Mars",
+      "bureau-semaine" : "2026/03 Mars/Le 01 (semaine 9)",
+      "epure" : "Documents/PDF",
+      "etudes" : "02 Portfolio/Scans"
+    },
+    "wallpaper" : false,
+    "written" : "2026-03-01"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "Bail 14.03.2023.pdf",
+    "to" : {
+      "bureau-mois" : "2023/03 Mars",
+      "bureau-semaine" : "2023/03 Mars/Du 13 au 19 (semaine 11)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents/Logement"
+    },
+    "wallpaper" : false,
+    "written" : "2023-03-14"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "15-08-2024 note.md",
+    "to" : {
+      "bureau-mois" : "2024/08 Août",
+      "bureau-semaine" : "2024/08 Août/Du 12 au 18 (semaine 33)",
+      "epure" : "Documents",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2024-08-15"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "ref 20991231.xlsx",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Documents/Tableurs",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "ref 1234567890.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "31-02-2024.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "20240229.txt",
+    "to" : {
+      "bureau-mois" : "2024/02 Février",
+      "bureau-semaine" : "2024/02 Février/Du 26 au 29 (semaine 9)",
+      "epure" : "Documents",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2024-02-29"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "20230229.txt",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Documents",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "v1.2.3.pptx",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Documents/Présentations",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "mail.eml",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Autres"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "agenda.ics",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "données.csv",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Documents/Tableurs",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2026-10-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "1989-05-01.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 26 au 31 (semaine 44)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-31"
+  },
+  {
+    "date" : "2027-01-01",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "janvier.pdf",
+    "to" : {
+      "bureau-mois" : "2027/01 Janvier",
+      "bureau-semaine" : "2027/01 Janvier/Du 01 au 03 (semaine 53)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2027-01-01"
+  },
+  {
+    "date" : "2026-03-01",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "dimanche.pdf",
+    "to" : {
+      "bureau-mois" : "2026/03 Mars",
+      "bureau-semaine" : "2026/03 Mars/Le 01 (semaine 9)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-03-01"
+  },
+  {
+    "date" : "2024-02-29",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "fevrier.pdf",
+    "to" : {
+      "bureau-mois" : "2024/02 Février",
+      "bureau-semaine" : "2024/02 Février/Du 26 au 29 (semaine 9)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2024-02-29"
+  },
+  {
+    "date" : "2024-12-31",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "saint-sylvestre.pdf",
+    "to" : {
+      "bureau-mois" : "2024/12 Décembre",
+      "bureau-semaine" : "2024/12 Décembre/Du 30 au 31 (semaine 1)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2024-12-31"
+  },
+  {
+    "date" : "2026-06-01",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "lundi.pdf",
+    "to" : {
+      "bureau-mois" : "2026/06 Juin",
+      "bureau-semaine" : "2026/06 Juin/Du 01 au 07 (semaine 23)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-06-01"
+  },
+  {
+    "date" : "2025-07-01",
+    "folder" : true,
+    "hosts" : [
+
+    ],
+    "name" : "Typo Libre",
+    "to" : {
+      "epure" : "Typographies",
+      "etudes" : "05 Bibliothèque/Typographies",
+      "type" : "otf"
+    },
+    "wallpaper" : false,
+    "written" : "2025-07-01"
+  },
+  {
+    "date" : "2025-07-01",
+    "folder" : true,
+    "hosts" : [
+
+    ],
+    "name" : "Série",
+    "to" : {
+      "epure" : "Films et vidéos",
+      "etudes" : "05 Bibliothèque/Films",
+      "type" : "mkv"
+    },
+    "wallpaper" : false,
+    "written" : "2025-07-01"
+  },
+  {
+    "date" : "2025-07-01",
+    "folder" : true,
+    "hosts" : [
+
+    ],
+    "name" : "Mélange",
+    "to" : {
+      "epure" : "Dossiers",
+      "type" : ""
+    },
+    "wallpaper" : false,
+    "written" : "2025-07-01"
+  },
+  {
+    "date" : "2025-07-01",
+    "folder" : true,
+    "hosts" : [
+
+    ],
+    "name" : "Projet",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "09 Projets personnels",
+      "type" : "indd"
+    },
+    "wallpaper" : false,
+    "written" : "2025-07-01"
+  },
+  {
+    "date" : "2025-07-01",
+    "folder" : true,
+    "hosts" : [
+
+    ],
+    "name" : "Dossier client",
+    "to" : {
+      "bureau-mois" : "2025/07 Juillet",
+      "bureau-semaine" : "2025/07 Juillet/Du 01 au 06 (semaine 27)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents",
+      "type" : "pdf"
+    },
+    "wallpaper" : false,
+    "written" : "2025-07-01"
+  },
+  {
+    "date" : "2025-07-01",
+    "folder" : true,
+    "hosts" : [
+
+    ],
+    "name" : "Facture 2025",
+    "to" : {
+      "bureau-mois" : "2025/07 Juillet",
+      "bureau-semaine" : "2025/07 Juillet/Du 01 au 06 (semaine 27)",
+      "epure" : "Important",
+      "etudes" : "03 Documents/Factures",
+      "type" : "pdf"
+    },
+    "wallpaper" : false,
+    "written" : "2025-07-01"
+  },
+  {
+    "date" : "2025-07-01",
+    "folder" : true,
+    "hosts" : [
+
+    ],
+    "name" : "Vacances 2024",
+    "to" : {
+      "epure" : "Images",
+      "etudes" : "04 Photos/Événements",
+      "type" : "jpg"
+    },
+    "wallpaper" : false,
+    "written" : "2025-07-01"
+  },
+  {
+    "date" : "2025-07-01",
+    "folder" : true,
+    "hosts" : [
+
+    ],
+    "name" : "Portfolio",
+    "to" : {
+      "epure" : "Créations",
+      "etudes" : "02 Portfolio",
+      "type" : "psd"
+    },
+    "wallpaper" : false,
+    "written" : "2025-07-01"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+      "i",
+      "redd",
+      "it"
+    ],
+    "name" : "source.jpg",
+    "to" : {
+      "epure" : "Memes",
+      "etudes" : "08 Memes"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+      "images",
+      "unsplash",
+      "com"
+    ],
+    "name" : "abc.png",
+    "to" : {
+      "epure" : "Fonds d’écran",
+      "etudes" : "05 Bibliothèque/Fonds d’écran"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "grand.jpg",
+    "to" : {
+      "epure" : "Fonds d’écran",
+      "etudes" : "05 Bibliothèque/Fonds d’écran"
+    },
+    "wallpaper" : true,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "grand meme.png",
+    "to" : {
+      "epure" : "Memes",
+      "etudes" : "08 Memes"
+    },
+    "wallpaper" : true,
+    "written" : "2026-10-14"
+  },
+  {
+    "date" : "2026-10-14",
+    "folder" : false,
+    "hosts" : [
+
+    ],
+    "name" : "étude.pdf",
+    "to" : {
+      "bureau-mois" : "2026/10 Octobre",
+      "bureau-semaine" : "2026/10 Octobre/Du 12 au 18 (semaine 42)",
+      "epure" : "Documents/PDF",
+      "etudes" : "03 Documents"
+    },
+    "wallpaper" : false,
+    "written" : "2026-10-14"
+  }
+]

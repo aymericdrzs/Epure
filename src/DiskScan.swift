@@ -70,7 +70,7 @@ final class DiskScan {
     }
     deinit { progress.deallocate() }
 
-    private static let kinds: [(String, Set<String>)] = [
+    static let kinds: [(String, Set<String>)] = [
         ("Photos et images", Set(Shelf.images + ["nef", "arw", "cr2", "cr3", "dng", "raf", "orf", "rw2", "jxl"])),
         ("Vidéos", Set(Shelf.videos + ["mts", "mxf"])),
         ("Musique et sons", ["mp3", "wav", "aif", "aiff", "flac", "m4a", "ogg", "opus", "aac", "mid"]),
@@ -84,11 +84,11 @@ final class DiskScan {
         for (i, k) in kinds.enumerated() { for e in k.1 where d[e] == nil { d[e] = i } }
         return d
     }()
-    private static let projectExts: Set<String> = ["prproj", "indd", "idml", "aep", "toe", "sesx", "drp", "lrcat", "blend", "als", "flp", "exe", "dll", "jar"]
-    private static let packageExts: Set<String> = ["app", "bundle", "photoslibrary", "logicx", "band", "library", "fcpbundle", "musiclibrary"]
-    private static let sensitiveNames = try! NSRegularExpression(
+    static let projectExts: Set<String> = ["prproj", "indd", "idml", "aep", "toe", "sesx", "drp", "lrcat", "blend", "als", "flp", "exe", "dll", "jar"]
+    static let packageExts: Set<String> = ["app", "bundle", "photoslibrary", "logicx", "band", "library", "fcpbundle", "musiclibrary"]
+    static let sensitiveNames = try! NSRegularExpression(
         pattern: "mots?.de.passe|password|backup.?codes|recovery.?codes|codes?.de.(récup|secours|sauv)|\\.kdbx$|id_rsa|seed.?phrase", options: .caseInsensitive)
-    private static let card = try! NSRegularExpression(pattern: "/(DCIM|[1-9][0-9]{2}[A-Z0-9_]{5}|[^/]*(fourn[ée]e|carte sd)[^/]*)(/|$)", options: .caseInsensitive)
+    static let card = try! NSRegularExpression(pattern: "/(DCIM|[1-9][0-9]{2}[A-Z0-9_]{5}|[^/]*(fourn[ée]e|carte sd)[^/]*)(/|$)", options: .caseInsensitive)
 
     static func matches(_ r: NSRegularExpression, _ s: String) -> Bool {
         let s = s.precomposedStringWithCanonicalMapping      // « é » s'écrit de deux façons selon les disques
@@ -194,11 +194,11 @@ final class DiskScan {
         return out.sorted { $0.size > $1.size }
     }
 
+    static let drafts = ["supprimer", "copie", "copy", "backup", "doublon", "nouveau dossier", "untitled", "ancien", "old", "corbeille", "vrac"]
     /// Plus c'est petit, plus l'exemplaire mérite de rester en place.
     private func rank(_ p: String) -> (Int, Int, String) {
         let rel = p.dropFirst(root.count).lowercased()
-        let drafts = ["supprimer", "copie", "copy", "backup", "doublon", "nouveau dossier", "untitled", "ancien", "old", "corbeille", "vrac"]
-        return (drafts.filter { rel.contains($0) }.count, rel.filter { $0 == "/" }.count, p)
+        return (DiskScan.drafts.filter { rel.contains($0) }.count, rel.filter { $0 == "/" }.count, p)
     }
 
     // MARK: Mise à l'écart

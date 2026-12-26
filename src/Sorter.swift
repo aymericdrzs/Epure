@@ -72,9 +72,9 @@ struct Journal: Codable {
 enum Sorter {
     static let other = "Autres", mixed = "Dossiers"
     /// Dossiers techniques ou volontairement laissés de côté, jamais rangés.
-    private static let leave: Set<String> = ["$recycle.bin", "system volume information", "recovery", "_à vérifier", "dcim", "private"]
-    private static let projects: Set<String> = ["indd", "idml", "aep", "prproj", "ai", "psd", "afdesign", "afpub"]
-    private static let partial: Set<String> = ["crdownload", "download", "part", "opdownload", "partial", "tmp", "aria2"]
+    static let leave: Set<String> = ["$recycle.bin", "system volume information", "recovery", "_à vérifier", "dcim", "private"]
+    static let projects: Set<String> = ["indd", "idml", "aep", "prproj", "ai", "psd", "afdesign", "afpub"]
+    static let partial: Set<String> = ["crdownload", "download", "part", "opdownload", "partial", "tmp", "aria2"]
 
     // MARK: Lecture
 

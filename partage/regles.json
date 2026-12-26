@@ -1,0 +1,2546 @@
+{
+  "builtins" : [
+    {
+      "dates" : 0,
+      "id" : "epure",
+      "kind" : "rules",
+      "name" : "Épure",
+      "shelves" : [
+        {
+          "exts" : [
+            "pdf",
+            "doc",
+            "docx",
+            "pages",
+            "odt",
+            "rtf",
+            "txt",
+            "md",
+            "epub",
+            "xls",
+            "xlsx",
+            "numbers",
+            "csv",
+            "ods",
+            "ppt",
+            "pptx",
+            "key",
+            "odp",
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif"
+          ],
+          "path" : "Important",
+          "wallpaper" : false,
+          "words" : [
+            "facture",
+            "factures",
+            "contrat",
+            "passeport",
+            "impots",
+            "impôts",
+            "attestation",
+            "diplome",
+            "diplôme",
+            "releve",
+            "relevé",
+            "bulletin",
+            "quittance",
+            "assurance",
+            "cv",
+            "rib",
+            "ordonnance",
+            "certificat",
+            "codes de récupération",
+            "recovery codes",
+            "lettre de motivation"
+          ]
+        },
+        {
+          "exts" : [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif",
+            "mkv",
+            "mp4",
+            "mov",
+            "avi",
+            "webm",
+            "m4v",
+            "mpg",
+            "mpeg",
+            "wmv",
+            "flv",
+            "ts",
+            "srt",
+            "vtt"
+          ],
+          "path" : "Memes",
+          "wallpaper" : false,
+          "words" : [
+            "meme",
+            "memes",
+            "shitpost",
+            "9gag",
+            "imgflip",
+            "ifunny",
+            "knowyourmeme",
+            "reddit",
+            "redd",
+            "tenor",
+            "giphy"
+          ]
+        },
+        {
+          "exts" : [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif",
+            "mkv",
+            "mp4",
+            "mov",
+            "avi",
+            "webm",
+            "m4v",
+            "mpg",
+            "mpeg",
+            "wmv",
+            "flv",
+            "ts",
+            "srt",
+            "vtt"
+          ],
+          "path" : "Images/Captures d’écran",
+          "wallpaper" : false,
+          "words" : [
+            "capture d’écran",
+            "screenshot",
+            "screen shot",
+            "enregistrement de l’écran",
+            "screen recording"
+          ]
+        },
+        {
+          "exts" : [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif"
+          ],
+          "path" : "Fonds d’écran",
+          "wallpaper" : true,
+          "words" : [
+            "wallpaper",
+            "wallpapers",
+            "fond d’écran",
+            "wallhaven",
+            "unsplash"
+          ]
+        },
+        {
+          "exts" : [
+            "otf",
+            "ttf",
+            "ttc",
+            "woff",
+            "woff2",
+            "dfont",
+            "glyphs",
+            "ufo"
+          ],
+          "path" : "Typographies",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "zip",
+            "rar",
+            "7z"
+          ],
+          "path" : "Typographies/À décompresser",
+          "wallpaper" : false,
+          "words" : [
+            "font",
+            "fonts",
+            "police",
+            "polices",
+            "typeface",
+            "typo",
+            "typos",
+            "typographie"
+          ]
+        },
+        {
+          "exts" : [
+            "mkv",
+            "mp4",
+            "mov",
+            "avi",
+            "webm",
+            "m4v",
+            "mpg",
+            "mpeg",
+            "wmv",
+            "flv",
+            "ts",
+            "srt",
+            "vtt"
+          ],
+          "path" : "Films et vidéos",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif"
+          ],
+          "path" : "Images",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "icns",
+            "ico"
+          ],
+          "path" : "Images/Icônes",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "cr2",
+            "cr3",
+            "nef",
+            "arw",
+            "dng",
+            "raf",
+            "orf",
+            "rw2"
+          ],
+          "path" : "Images/Photos RAW",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "mp3",
+            "wav",
+            "aif",
+            "aiff",
+            "flac",
+            "m4a",
+            "ogg",
+            "opus",
+            "aac",
+            "mid",
+            "midi"
+          ],
+          "path" : "Musique et sons",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "doc",
+            "docx",
+            "pages",
+            "odt",
+            "rtf",
+            "txt",
+            "md",
+            "ics",
+            "vcf"
+          ],
+          "path" : "Documents",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "pdf"
+          ],
+          "path" : "Documents/PDF",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "epub",
+            "mobi",
+            "azw3",
+            "cbz",
+            "cbr"
+          ],
+          "path" : "Documents/Livres",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "xls",
+            "xlsx",
+            "numbers",
+            "csv",
+            "ods"
+          ],
+          "path" : "Documents/Tableurs",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "ppt",
+            "pptx",
+            "key",
+            "odp"
+          ],
+          "path" : "Documents/Présentations",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "psd",
+            "psb",
+            "ai",
+            "eps",
+            "indd",
+            "idml",
+            "aep",
+            "prproj",
+            "afdesign",
+            "afphoto",
+            "afpub",
+            "af",
+            "fig",
+            "sketch",
+            "xd",
+            "toe",
+            "tox",
+            "drp",
+            "lrcat",
+            "abr",
+            "atn",
+            "cube",
+            "logicx",
+            "als"
+          ],
+          "path" : "Créations",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "stl",
+            "obj",
+            "fbx",
+            "3mf",
+            "step",
+            "stp",
+            "blend",
+            "blend1",
+            "igs",
+            "iges",
+            "glb",
+            "gltf",
+            "usdz",
+            "fcstd",
+            "gcode",
+            "dxf"
+          ],
+          "path" : "Modèles 3D",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "nds",
+            "gba",
+            "gb",
+            "gbc",
+            "3ds",
+            "cia",
+            "nsp",
+            "xci",
+            "sfc",
+            "smc",
+            "n64",
+            "z64",
+            "wbfs",
+            "rvz",
+            "jar"
+          ],
+          "path" : "Jeux et ROM",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "dmg",
+            "pkg",
+            "mpkg",
+            "iso",
+            "exe",
+            "msi",
+            "apk",
+            "app",
+            "xip"
+          ],
+          "path" : "Installateurs",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "zip",
+            "rar",
+            "7z",
+            "tar",
+            "gz",
+            "tgz",
+            "bz2",
+            "xz"
+          ],
+          "path" : "Archives",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "html",
+            "css",
+            "js",
+            "ts",
+            "tsx",
+            "py",
+            "swift",
+            "c",
+            "h",
+            "cpp",
+            "java",
+            "json",
+            "xml",
+            "sh",
+            "command",
+            "ino",
+            "pde"
+          ],
+          "path" : "Code",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        }
+      ]
+    },
+    {
+      "dates" : 0,
+      "id" : "etudes",
+      "kind" : "mirror",
+      "name" : "Études et création",
+      "shelves" : [
+        {
+          "exts" : [
+
+          ],
+          "path" : "01 École",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "01 École/Projets",
+          "wallpaper" : false,
+          "words" : [
+            "workshop",
+            "sujet",
+            "rendu",
+            "projet école"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "01 École/Cours",
+          "wallpaper" : false,
+          "words" : [
+            "cours",
+            "leçon",
+            "td",
+            "tp",
+            "polycopié",
+            "exposé",
+            "dissertation",
+            "devoir",
+            "fiche de révision",
+            "corrigé"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "01 École/Langues",
+          "wallpaper" : false,
+          "words" : [
+            "anglais",
+            "espagnol",
+            "allemand",
+            "italien",
+            "english",
+            "toeic",
+            "toefl"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "01 École/Bulletins",
+          "wallpaper" : false,
+          "words" : [
+            "bulletin",
+            "bulletins",
+            "relevé de notes",
+            "semestre",
+            "trimestre"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "01 École/Portes ouvertes",
+          "wallpaper" : false,
+          "words" : [
+            "jpo",
+            "portes ouvertes"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "01 École/Années précédentes",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "02 Portfolio",
+          "wallpaper" : false,
+          "words" : [
+            "portfolio",
+            "portofolio",
+            "book"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "02 Portfolio/Projets",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif",
+            "pdf"
+          ],
+          "path" : "02 Portfolio/Scans",
+          "wallpaper" : false,
+          "words" : [
+            "scan",
+            "scans",
+            "numérisation",
+            "numérisé"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "02 Portfolio/Site internet",
+          "wallpaper" : false,
+          "words" : [
+            "site internet",
+            "site web",
+            "website"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "02 Portfolio/Réseaux sociaux",
+          "wallpaper" : false,
+          "words" : [
+            "instagram",
+            "insta",
+            "linkedin",
+            "behance",
+            "qr code"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "02 Portfolio/Versions finales",
+          "wallpaper" : false,
+          "words" : [
+            "portfolio final"
+          ]
+        },
+        {
+          "exts" : [
+            "pdf",
+            "doc",
+            "docx",
+            "pages",
+            "odt",
+            "rtf",
+            "txt",
+            "md",
+            "epub",
+            "xls",
+            "xlsx",
+            "numbers",
+            "csv",
+            "ods",
+            "ppt",
+            "pptx",
+            "key",
+            "odp"
+          ],
+          "path" : "03 Documents",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Achats",
+          "wallpaper" : false,
+          "words" : [
+            "achat",
+            "commande",
+            "reçu",
+            "receipt",
+            "garantie",
+            "bon de livraison"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Attestations",
+          "wallpaper" : false,
+          "words" : [
+            "justificatif",
+            "justificatifs",
+            "attestation",
+            "certificat",
+            "récépissé"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Billets et spectacles",
+          "wallpaper" : false,
+          "words" : [
+            "ticket",
+            "tickets",
+            "concert",
+            "spectacle",
+            "festival"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Factures",
+          "wallpaper" : false,
+          "words" : [
+            "facture",
+            "factures",
+            "invoice",
+            "quittance",
+            "devis"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Famille",
+          "wallpaper" : false,
+          "words" : [
+            "livret de famille",
+            "acte de naissance",
+            "famille"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Identité",
+          "wallpaper" : false,
+          "words" : [
+            "cni",
+            "passeport",
+            "carte d’identité",
+            "permis"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Inscriptions",
+          "wallpaper" : false,
+          "words" : [
+            "inscription",
+            "parcoursup",
+            "candidature école",
+            "dossier d’inscription"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Logement",
+          "wallpaper" : false,
+          "words" : [
+            "bail",
+            "loyer",
+            "état des lieux",
+            "edf"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Santé et assurance",
+          "wallpaper" : false,
+          "words" : [
+            "ordonnance",
+            "mutuelle",
+            "assurance",
+            "médical",
+            "vaccin"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Signatures",
+          "wallpaper" : false,
+          "words" : [
+            "signature",
+            "signatures"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "03 Documents/Voyages",
+          "wallpaper" : false,
+          "words" : [
+            "billet",
+            "billets",
+            "sncf",
+            "ouigo",
+            "e-ticket",
+            "boarding",
+            "réservation"
+          ]
+        },
+        {
+          "exts" : [
+            "cr2",
+            "cr3",
+            "nef",
+            "arw",
+            "dng",
+            "raf",
+            "orf",
+            "rw2"
+          ],
+          "path" : "04 Photos",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "04 Photos/Cartes mémoire",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "04 Photos/Événements",
+          "wallpaper" : false,
+          "words" : [
+            "mariage",
+            "anniversaire",
+            "soirée",
+            "vacances"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "04 Photos/Portraits",
+          "wallpaper" : false,
+          "words" : [
+            "portrait",
+            "portraits",
+            "autoportrait",
+            "photo d’identité",
+            "trombinoscope"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "04 Photos/Retouches",
+          "wallpaper" : false,
+          "words" : [
+            "retouche",
+            "retouches"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "05 Bibliothèque",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "05 Bibliothèque/Banque d’images",
+          "wallpaper" : false,
+          "words" : [
+            "adobestock",
+            "shutterstock",
+            "freepik",
+            "istockphoto",
+            "pexels"
+          ]
+        },
+        {
+          "exts" : [
+            "mkv",
+            "mp4",
+            "mov",
+            "avi",
+            "webm",
+            "m4v",
+            "mpg",
+            "mpeg",
+            "wmv",
+            "flv",
+            "ts",
+            "srt",
+            "vtt"
+          ],
+          "path" : "05 Bibliothèque/Films",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif"
+          ],
+          "path" : "05 Bibliothèque/Fonds d’écran",
+          "wallpaper" : true,
+          "words" : [
+            "wallpaper",
+            "wallpapers",
+            "fond d’écran",
+            "wallhaven",
+            "unsplash"
+          ]
+        },
+        {
+          "exts" : [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif"
+          ],
+          "path" : "05 Bibliothèque/Images",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "epub",
+            "mobi",
+            "azw3",
+            "cbz",
+            "cbr"
+          ],
+          "path" : "05 Bibliothèque/Livres",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "dmg",
+            "pkg",
+            "mpkg",
+            "iso",
+            "exe",
+            "msi",
+            "apk",
+            "xip"
+          ],
+          "path" : "05 Bibliothèque/Logiciels",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "05 Bibliothèque/Mockups",
+          "wallpaper" : false,
+          "words" : [
+            "mockup",
+            "mockups",
+            "mock-up",
+            "maquette"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "05 Bibliothèque/Modules et extensions",
+          "wallpaper" : false,
+          "words" : [
+            "plugin",
+            "plugins",
+            "plug-in",
+            "preset",
+            "presets",
+            "lut",
+            "luts"
+          ]
+        },
+        {
+          "exts" : [
+            "mp3",
+            "flac",
+            "m4a",
+            "ogg",
+            "opus",
+            "aac",
+            "wma"
+          ],
+          "path" : "05 Bibliothèque/Musique",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "wav",
+            "aif",
+            "aiff",
+            "mid",
+            "midi"
+          ],
+          "path" : "05 Bibliothèque/Sons",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "05 Bibliothèque/Textures",
+          "wallpaper" : false,
+          "words" : [
+            "texture",
+            "textures",
+            "grunge"
+          ]
+        },
+        {
+          "exts" : [
+            "otf",
+            "ttf",
+            "ttc",
+            "woff",
+            "woff2",
+            "dfont",
+            "glyphs",
+            "ufo"
+          ],
+          "path" : "05 Bibliothèque/Typographies",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+            "zip",
+            "rar",
+            "7z"
+          ],
+          "path" : "05 Bibliothèque/Typographies/À décompresser",
+          "wallpaper" : false,
+          "words" : [
+            "font",
+            "fonts",
+            "police",
+            "polices",
+            "typeface",
+            "typo"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "06 Culture",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "06 Culture/Expositions",
+          "wallpaper" : false,
+          "words" : [
+            "exposition",
+            "expo",
+            "musée",
+            "vernissage"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "06 Culture/Histoire de l’art",
+          "wallpaper" : false,
+          "words" : [
+            "histoire de l’art",
+            "art history",
+            "mouvement artistique"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "06 Culture/Moodboards",
+          "wallpaper" : false,
+          "words" : [
+            "moodboard",
+            "moodboards",
+            "planche de tendance"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "07 Loisirs",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "07 Loisirs/Sorties",
+          "wallpaper" : false,
+          "words" : [
+            "randonnée",
+            "sortie",
+            "week-end"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "07 Loisirs/Sport",
+          "wallpaper" : false,
+          "words" : [
+            "sport",
+            "voile",
+            "ski",
+            "football",
+            "marathon",
+            "licence sportive"
+          ]
+        },
+        {
+          "exts" : [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "heic",
+            "heif",
+            "avif",
+            "bmp",
+            "tif",
+            "tiff",
+            "svg",
+            "jfif",
+            "mkv",
+            "mp4",
+            "mov",
+            "avi",
+            "webm",
+            "m4v",
+            "mpg",
+            "mpeg",
+            "wmv",
+            "flv",
+            "ts",
+            "srt",
+            "vtt"
+          ],
+          "path" : "08 Memes",
+          "wallpaper" : false,
+          "words" : [
+            "meme",
+            "memes",
+            "shitpost",
+            "9gag",
+            "imgflip",
+            "ifunny",
+            "knowyourmeme",
+            "reddit",
+            "redd",
+            "tenor",
+            "giphy"
+          ]
+        },
+        {
+          "exts" : [
+            "psd",
+            "psb",
+            "ai",
+            "eps",
+            "indd",
+            "idml",
+            "aep",
+            "prproj",
+            "afdesign",
+            "afphoto",
+            "afpub",
+            "af",
+            "fig",
+            "sketch",
+            "xd",
+            "toe",
+            "tox",
+            "drp",
+            "sesx",
+            "logicx",
+            "als",
+            "blend"
+          ],
+          "path" : "09 Projets personnels",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "09 Projets personnels/Affiches et flyers",
+          "wallpaper" : false,
+          "words" : [
+            "affiche",
+            "affiches",
+            "flyer",
+            "flyers",
+            "poster"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "09 Projets personnels/Illustrations",
+          "wallpaper" : false,
+          "words" : [
+            "illustration",
+            "illustrations",
+            "dessin",
+            "tatouage"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "09 Projets personnels/Logos",
+          "wallpaper" : false,
+          "words" : [
+            "logo",
+            "logos",
+            "logotype"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "09 Projets personnels/Vidéos",
+          "wallpaper" : false,
+          "words" : [
+            "montage",
+            "rush",
+            "rushs",
+            "motion design"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "10 CV",
+          "wallpaper" : false,
+          "words" : [
+            "cv",
+            "curriculum",
+            "curriculum vitae"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "11 Stages et emploi",
+          "wallpaper" : false,
+          "words" : [
+            "stage",
+            "stages",
+            "contrat de travail",
+            "fiche de paie",
+            "bulletin de paie"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "11 Stages et emploi/Candidatures",
+          "wallpaper" : false,
+          "words" : [
+            "lettre de motivation",
+            "candidature",
+            "entretien"
+          ]
+        },
+        {
+          "exts" : [
+
+          ],
+          "path" : "11 Stages et emploi/Conventions et rapports",
+          "wallpaper" : false,
+          "words" : [
+            "convention de stage",
+            "rapport de stage"
+          ]
+        }
+      ]
+    },
+    {
+      "dates" : 2,
+      "id" : "bureau-mois",
+      "kind" : "calendar",
+      "name" : "Bureautique : année, mois",
+      "shelves" : [
+        {
+          "exts" : [
+            "pdf",
+            "doc",
+            "docx",
+            "docm",
+            "dot",
+            "dotx",
+            "pages",
+            "odt",
+            "rtf",
+            "txt",
+            "md",
+            "xls",
+            "xlsx",
+            "xlsm",
+            "xltx",
+            "numbers",
+            "csv",
+            "tsv",
+            "ods",
+            "ppt",
+            "pptx",
+            "pptm",
+            "potx",
+            "key",
+            "odp",
+            "eml",
+            "msg",
+            "ics",
+            "vcf"
+          ],
+          "path" : "",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        }
+      ]
+    },
+    {
+      "dates" : 3,
+      "id" : "bureau-semaine",
+      "kind" : "calendar",
+      "name" : "Bureautique : année, mois, semaine",
+      "shelves" : [
+        {
+          "exts" : [
+            "pdf",
+            "doc",
+            "docx",
+            "docm",
+            "dot",
+            "dotx",
+            "pages",
+            "odt",
+            "rtf",
+            "txt",
+            "md",
+            "xls",
+            "xlsx",
+            "xlsm",
+            "xltx",
+            "numbers",
+            "csv",
+            "tsv",
+            "ods",
+            "ppt",
+            "pptx",
+            "pptm",
+            "potx",
+            "key",
+            "odp",
+            "eml",
+            "msg",
+            "ics",
+            "vcf"
+          ],
+          "path" : "",
+          "wallpaper" : false,
+          "words" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "card" : "/(DCIM|[1-9][0-9]{2}[A-Z0-9_]{5}|[^/]*(fourn[ée]e|carte sd)[^/]*)(/|$)",
+  "drafts" : [
+    "supprimer",
+    "copie",
+    "copy",
+    "backup",
+    "doublon",
+    "nouveau dossier",
+    "untitled",
+    "ancien",
+    "old",
+    "corbeille",
+    "vrac"
+  ],
+  "fonts" : [
+    "otf",
+    "ttf",
+    "ttc",
+    "woff",
+    "woff2",
+    "dfont",
+    "glyphs",
+    "ufo"
+  ],
+  "images" : [
+    "jpg",
+    "jpeg",
+    "png",
+    "gif",
+    "webp",
+    "heic",
+    "heif",
+    "avif",
+    "bmp",
+    "tif",
+    "tiff",
+    "svg",
+    "jfif"
+  ],
+  "kinds" : [
+    {
+      "exts" : [
+        "arw",
+        "avif",
+        "bmp",
+        "cr2",
+        "cr3",
+        "dng",
+        "gif",
+        "heic",
+        "heif",
+        "jfif",
+        "jpeg",
+        "jpg",
+        "jxl",
+        "nef",
+        "orf",
+        "png",
+        "raf",
+        "rw2",
+        "svg",
+        "tif",
+        "tiff",
+        "webp"
+      ],
+      "name" : "Photos et images"
+    },
+    {
+      "exts" : [
+        "avi",
+        "flv",
+        "m4v",
+        "mkv",
+        "mov",
+        "mp4",
+        "mpeg",
+        "mpg",
+        "mts",
+        "mxf",
+        "srt",
+        "ts",
+        "vtt",
+        "webm",
+        "wmv"
+      ],
+      "name" : "Vidéos"
+    },
+    {
+      "exts" : [
+        "aac",
+        "aif",
+        "aiff",
+        "flac",
+        "m4a",
+        "mid",
+        "mp3",
+        "ogg",
+        "opus",
+        "wav"
+      ],
+      "name" : "Musique et sons"
+    },
+    {
+      "exts" : [
+        "aep",
+        "afdesign",
+        "afphoto",
+        "ai",
+        "blend",
+        "drp",
+        "eps",
+        "fig",
+        "idml",
+        "indd",
+        "lrcat",
+        "prproj",
+        "psb",
+        "psd",
+        "sesx",
+        "toe",
+        "tox"
+      ],
+      "name" : "Projets et créations"
+    },
+    {
+      "exts" : [
+        "csv",
+        "doc",
+        "docx",
+        "epub",
+        "key",
+        "md",
+        "numbers",
+        "odp",
+        "ods",
+        "odt",
+        "pages",
+        "pdf",
+        "ppt",
+        "pptx",
+        "rtf",
+        "txt",
+        "xls",
+        "xlsx"
+      ],
+      "name" : "Documents"
+    },
+    {
+      "exts" : [
+        "dfont",
+        "glyphs",
+        "otf",
+        "ttc",
+        "ttf",
+        "ufo",
+        "woff",
+        "woff2"
+      ],
+      "name" : "Typographies"
+    },
+    {
+      "exts" : [
+        "7z",
+        "dmg",
+        "exe",
+        "gz",
+        "iso",
+        "msi",
+        "pkg",
+        "rar",
+        "tar",
+        "zip"
+      ],
+      "name" : "Archives et installateurs"
+    },
+    {
+      "exts" : [
+        "3ds",
+        "cia",
+        "gba",
+        "nds",
+        "nsp",
+        "pak",
+        "xci"
+      ],
+      "name" : "Jeux et ROM"
+    }
+  ],
+  "known" : [
+    {
+      "exts" : [
+        "otf",
+        "ttf",
+        "ttc",
+        "woff",
+        "woff2",
+        "dfont",
+        "glyphs",
+        "ufo"
+      ],
+      "names" : [
+        "fonts",
+        "polices",
+        "typographie",
+        "typographies",
+        "typos",
+        "typotheque"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "mkv",
+        "mp4",
+        "mov",
+        "avi",
+        "webm",
+        "m4v",
+        "mpg",
+        "mpeg",
+        "wmv",
+        "flv",
+        "ts",
+        "srt",
+        "vtt"
+      ],
+      "names" : [
+        "film",
+        "films",
+        "films et videos",
+        "movies",
+        "videos"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "mp3",
+        "flac",
+        "m4a",
+        "ogg",
+        "opus",
+        "aac",
+        "wma"
+      ],
+      "names" : [
+        "music",
+        "musique",
+        "musiques"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "wav",
+        "aif",
+        "aiff",
+        "mid",
+        "midi"
+      ],
+      "names" : [
+        "samples",
+        "son",
+        "sons",
+        "sound design",
+        "sounds"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "epub",
+        "mobi",
+        "azw3",
+        "cbz",
+        "cbr"
+      ],
+      "names" : [
+        "books",
+        "ebooks",
+        "lectures",
+        "livres"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "pdf",
+        "doc",
+        "docx",
+        "pages",
+        "odt",
+        "rtf",
+        "txt",
+        "md",
+        "epub",
+        "xls",
+        "xlsx",
+        "numbers",
+        "csv",
+        "ods",
+        "ppt",
+        "pptx",
+        "key",
+        "odp"
+      ],
+      "names" : [
+        "administratif",
+        "docs",
+        "document",
+        "documents",
+        "papiers"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "psd",
+        "psb",
+        "ai",
+        "eps",
+        "indd",
+        "idml",
+        "aep",
+        "prproj",
+        "afdesign",
+        "afphoto",
+        "afpub",
+        "af",
+        "fig",
+        "sketch",
+        "xd",
+        "toe",
+        "tox",
+        "drp",
+        "sesx",
+        "logicx",
+        "als"
+      ],
+      "names" : [
+        "creations",
+        "projects",
+        "projets"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "jpg",
+        "jpeg",
+        "png",
+        "gif",
+        "webp",
+        "heic",
+        "heif",
+        "avif",
+        "bmp",
+        "tif",
+        "tiff",
+        "svg",
+        "jfif"
+      ],
+      "names" : [
+        "images",
+        "photos",
+        "pictures"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "dmg",
+        "pkg",
+        "mpkg",
+        "iso",
+        "exe",
+        "msi",
+        "apk",
+        "xip"
+      ],
+      "names" : [
+        "applications",
+        "installateurs",
+        "logiciels",
+        "pc setup",
+        "software"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "nds",
+        "gba",
+        "gb",
+        "gbc",
+        "3ds",
+        "cia",
+        "nsp",
+        "xci",
+        "sfc",
+        "smc",
+        "n64",
+        "z64",
+        "wbfs",
+        "rvz"
+      ],
+      "names" : [
+        "games",
+        "jeux",
+        "jeux et rom",
+        "roms"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "stl",
+        "obj",
+        "fbx",
+        "3mf",
+        "step",
+        "stp",
+        "blend",
+        "glb",
+        "gltf",
+        "usdz",
+        "fcstd"
+      ],
+      "names" : [
+        "3d",
+        "modeles 3d"
+      ],
+      "type" : true,
+      "wallpaper" : false,
+      "words" : [
+
+      ]
+    },
+    {
+      "exts" : [
+        "jpg",
+        "jpeg",
+        "png",
+        "gif",
+        "webp",
+        "heic",
+        "heif",
+        "avif",
+        "bmp",
+        "tif",
+        "tiff",
+        "svg",
+        "jfif"
+      ],
+      "names" : [
+        "fond d ecran",
+        "fonds d ecran",
+        "wallpaper",
+        "wallpapers"
+      ],
+      "type" : false,
+      "wallpaper" : true,
+      "words" : [
+        "wallpaper",
+        "wallpapers",
+        "fond d’écran",
+        "wallhaven",
+        "unsplash"
+      ]
+    },
+    {
+      "exts" : [
+        "jpg",
+        "jpeg",
+        "png",
+        "gif",
+        "webp",
+        "heic",
+        "heif",
+        "avif",
+        "bmp",
+        "tif",
+        "tiff",
+        "svg",
+        "jfif",
+        "mkv",
+        "mp4",
+        "mov",
+        "avi",
+        "webm",
+        "m4v",
+        "mpg",
+        "mpeg",
+        "wmv",
+        "flv",
+        "ts",
+        "srt",
+        "vtt"
+      ],
+      "names" : [
+        "meme",
+        "memes"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "meme",
+        "memes",
+        "shitpost",
+        "9gag",
+        "imgflip",
+        "ifunny",
+        "knowyourmeme",
+        "reddit",
+        "redd",
+        "tenor",
+        "giphy"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "maquettes",
+        "mockup",
+        "mockups"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "mockup",
+        "mockups",
+        "mock-up",
+        "maquette"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "texture",
+        "textures"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "texture",
+        "textures",
+        "grunge"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "plugin",
+        "plugins"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "plugin",
+        "plugins",
+        "plug-in"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "stock"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "adobestock",
+        "shutterstock",
+        "freepik",
+        "istockphoto"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "cv"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "cv",
+        "curriculum"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "stage",
+        "stages"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "stage",
+        "stages",
+        "convention de stage",
+        "lettre de motivation"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "facture",
+        "factures"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "facture",
+        "factures",
+        "invoice",
+        "quittance"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "achat",
+        "achats",
+        "commandes"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "achat",
+        "commande",
+        "reçu",
+        "receipt",
+        "garantie"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "billet",
+        "billets",
+        "billets de train",
+        "billets train",
+        "voyages"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "billet",
+        "billets",
+        "sncf",
+        "ouigo",
+        "e-ticket",
+        "boarding"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "ticket",
+        "tickets"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "ticket",
+        "tickets"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "justificatif",
+        "justificatifs"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "justificatif",
+        "justificatifs",
+        "attestation",
+        "certificat"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "bulletin",
+        "bulletins"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "bulletin",
+        "bulletins",
+        "relevé de notes"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "signature",
+        "signatures"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "signature",
+        "signatures"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "codes",
+        "codes backup",
+        "codes de secours"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "codes de secours",
+        "codes de récupération",
+        "backup codes",
+        "recovery codes",
+        "mots de passe"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "contrat",
+        "contrats"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "contrat",
+        "contrats"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "impot",
+        "impots"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "impôts",
+        "avis d’imposition"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "medical",
+        "sante"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "ordonnance",
+        "médical"
+      ]
+    },
+    {
+      "exts" : [
+
+      ],
+      "names" : [
+        "captures",
+        "captures d ecran",
+        "screenshots"
+      ],
+      "type" : false,
+      "wallpaper" : false,
+      "words" : [
+        "capture d’écran",
+        "screenshot",
+        "screen shot"
+      ]
+    }
+  ],
+  "leave" : [
+    "$recycle.bin",
+    "_à vérifier",
+    "dcim",
+    "private",
+    "recovery",
+    "system volume information"
+  ],
+  "machine" : "^adobe .*(previews|auto-save|captured and generated)$|^enregistrement automatique|^(document fonts|links|backup|node_modules|crashbackup)$| masks$|_ame$|^(drive-download|wetransfer)[-_]|^(\\$recycle\\.bin|system volume information|_à vérifier|recovery|lost\\+found)$|\\.(logicx|band|app|bundle|photoslibrary|fcpbundle|library|lrdata|aep|download)$",
+  "packageExts" : [
+    "app",
+    "band",
+    "bundle",
+    "fcpbundle",
+    "library",
+    "logicx",
+    "musiclibrary",
+    "photoslibrary"
+  ],
+  "partial" : [
+    "aria2",
+    "crdownload",
+    "download",
+    "opdownload",
+    "part",
+    "partial",
+    "tmp"
+  ],
+  "projectExts" : [
+    "aep",
+    "als",
+    "blend",
+    "dll",
+    "drp",
+    "exe",
+    "flp",
+    "idml",
+    "indd",
+    "jar",
+    "lrcat",
+    "prproj",
+    "sesx",
+    "toe"
+  ],
+  "projects" : [
+    "aep",
+    "afdesign",
+    "afpub",
+    "ai",
+    "idml",
+    "indd",
+    "prproj",
+    "psd"
+  ],
+  "raw" : [
+    "arw",
+    "cr2",
+    "cr3",
+    "dng",
+    "nef",
+    "orf",
+    "raf",
+    "rw2"
+  ],
+  "sensitive" : "mots?.de.passe|password|backup.?codes|recovery.?codes|codes?.de.(récup|secours|sauv)|\\.kdbx$|id_rsa|seed.?phrase",
+  "vague" : [
+    "album",
+    "animation",
+    "archive",
+    "archive photos",
+    "archives",
+    "autre",
+    "autres",
+    "backups",
+    "bibliotheque",
+    "bibliotheques",
+    "divers",
+    "document",
+    "documents",
+    "dossier sans titre",
+    "ecole",
+    "essai",
+    "essais",
+    "export",
+    "exports",
+    "film",
+    "films",
+    "final",
+    "fournee",
+    "fournees",
+    "image",
+    "images",
+    "images sources",
+    "jpg",
+    "livre",
+    "livres",
+    "logo",
+    "logos",
+    "musique",
+    "network",
+    "nouveau dossier",
+    "originales",
+    "pdf",
+    "perso",
+    "photo",
+    "photos",
+    "png",
+    "project",
+    "projects",
+    "projet",
+    "projets",
+    "psd",
+    "psd png",
+    "ref",
+    "reference",
+    "references",
+    "refs",
+    "rendu",
+    "rendus",
+    "retouches",
+    "rush",
+    "rushs",
+    "sauvegardes",
+    "scan",
+    "scans",
+    "script",
+    "son",
+    "sons",
+    "source",
+    "sources",
+    "stock",
+    "test",
+    "tests",
+    "travail",
+    "typo",
+    "typos",
+    "untitled folder",
+    "video",
+    "videos",
+    "vrac"
+  ],
+  "videos" : [
+    "mkv",
+    "mp4",
+    "mov",
+    "avi",
+    "webm",
+    "m4v",
+    "mpg",
+    "mpeg",
+    "wmv",
+    "flv",
+    "ts",
+    "srt",
+    "vtt"
+  ]
+}

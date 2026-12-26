@@ -98,21 +98,21 @@ struct Profile: Codable, Equatable {
     // MARK: Copie d'un disque
 
     /// Créés par des logiciels ou par un export : ce ne sont pas des dossiers d'organisation.
-    private static let machine = try! NSRegularExpression(
+    static let machine = try! NSRegularExpression(
         pattern: "^adobe .*(previews|auto-save|captured and generated)$|^enregistrement automatique|^(document fonts|links|backup|node_modules|crashbackup)$| masks$|_ame$|^(drive-download|wetransfer)[-_]|^(\\$recycle\\.bin|system volume information|_à vérifier|recovery|lost\\+found)$|\\.(logicx|band|app|bundle|photoslibrary|fcpbundle|library|lrdata|aep|download)$",
         options: .caseInsensitive)
 
     /// Trop vagues pour servir de mot-clé.
-    private static let vague: Set<String> = ["projet", "projets", "project", "projects", "document", "documents", "image", "images", "photo", "photos", "video", "videos", "son", "sons",
+    static let vague: Set<String> = ["projet", "projets", "project", "projects", "document", "documents", "image", "images", "photo", "photos", "video", "videos", "son", "sons",
         "musique", "film", "films", "livre", "livres", "bibliotheque", "bibliotheques", "archive", "archives", "divers", "autre", "autres", "vrac", "backups", "sauvegardes", "test", "tests",
         "essai", "essais", "ref", "refs", "reference", "references", "source", "sources", "rush", "rushs", "export", "exports", "rendu", "rendus", "final", "logo", "logos", "scan", "scans",
         "pdf", "png", "jpg", "psd", "typo", "typos", "retouches", "originales", "script", "network", "stock", "album", "perso", "ecole", "travail", "fournee", "fournees",
         "dossier sans titre", "untitled folder", "nouveau dossier", "animation", "images sources", "psd png", "archive photos"]
 
     /// Noms de dossiers courants et ce qu'on y range. `kind` : une règle par type de fichier, donnée au dossier le moins profond.
-    private struct Known { let names: Set<String>, exts: [String], words: [String], type: Bool, wallpaper: Bool
+    struct Known: Encodable { let names: Set<String>, exts: [String], words: [String], type: Bool, wallpaper: Bool
         init(_ n: Set<String>, _ e: [String] = [], _ w: [String] = [], type: Bool = false, wallpaper: Bool = false) { names = n; exts = e; words = w; self.type = type; self.wallpaper = wallpaper } }
-    private static let known: [Known] = [
+    static let known: [Known] = [
         Known(["typotheque", "typographie", "typographies", "polices", "fonts", "typos"], Shelf.fonts, type: true),
         Known(["films", "film", "videos", "films et videos", "movies"], Shelf.videos, type: true),
         Known(["musique", "musiques", "music"], ["mp3", "flac", "m4a", "ogg", "opus", "aac", "wma"], type: true),
@@ -145,7 +145,7 @@ struct Profile: Codable, Equatable {
         Known(["sante", "medical"], [], ["ordonnance", "médical"]),
         Known(["captures", "captures d ecran", "screenshots"], [], ["capture d’écran", "screenshot", "screen shot"]),
     ]
-    private static let raw: Set<String> = ["cr2", "cr3", "nef", "arw", "dng", "raf", "orf", "rw2"]
+    static let raw: Set<String> = ["cr2", "cr3", "nef", "arw", "dng", "raf", "orf", "rw2"]
 
     /// Nom lisible partout : les disques exFAT notent « / » et l'espace final avec des caractères invisibles.
     static func readable(_ s: String) -> String {

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>Epure</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <!-- Règles tirées de la version Mac : une seule source pour les deux. -->
+    <EmbeddedResource Include="../../partage/regles.json" LogicalName="regles.json" />
+  </ItemGroup>
+</Project>
