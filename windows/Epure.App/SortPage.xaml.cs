@@ -173,6 +173,8 @@ public partial class SortPage : UserControl, IScreen
     {
         var open = Editor.Visibility != Visibility.Visible;
         Editor.Visibility = open ? Visibility.Visible : Visibility.Collapsed; Edit.Content = open ? "Terminer" : "Modifier ce profil";
+        // Fenêtre basse : les réglages défilent, la liste des dossiers reste visible.
+        EditorRow.Height = open ? new GridLength(3, GridUnitType.Star) : GridLength.Auto; EditorRow.MaxHeight = open ? 300 : double.PositiveInfinity;
         About.Visibility = open ? Visibility.Collapsed : Visibility.Visible;            // laisse la place aux dossiers
         UpdateLayout(); if (Tree.SelectedItem != null) Tree.ScrollIntoView(Tree.SelectedItem);
     }

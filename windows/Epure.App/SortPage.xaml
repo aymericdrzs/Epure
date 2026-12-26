@@ -12,7 +12,7 @@
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="310"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <Grid Margin="0,0,18,0">
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition MinHeight="90"/><RowDefinition Height="Auto"/><RowDefinition x:Name="EditorRow" Height="Auto"/></Grid.RowDefinitions>
                 <TextBlock Text="Comment ranger" Style="{StaticResource ColumnTitle}"/>
                 <ComboBox x:Name="Profiles" Grid.Row="1" SelectionChanged="OnProfile" AutomationProperties.Name="Profil de rangement"/>
                 <TextBlock x:Name="About" Grid.Row="2" Style="{StaticResource PageNote}" FontSize="12" Margin="0,8,0,10"/>
@@ -24,7 +24,8 @@
                     <Button x:Name="Make" Content="Créer les dossiers…" Style="{StaticResource Small}" Click="OnMake" ToolTip="Crée d’avance tous les dossiers de ce profil, vides. Pratique pour un disque neuf."/>
                 </StackPanel>
                 <!-- N'apparaît que si on le demande -->
-                <StackPanel x:Name="Editor" Grid.Row="5" Visibility="Collapsed">
+                <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel x:Name="Editor" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Button Content="Dupliquer…" Style="{StaticResource Small}" Click="OnDuplicate"/><Button x:Name="Rename" Content="Renommer…" Style="{StaticResource Small}" Click="OnRename"/>
                         <Button x:Name="Delete" Content="Supprimer…" Style="{StaticResource Small}" Click="OnDelete"/><Button x:Name="Reset" Content="Rétablir…" Style="{StaticResource Small}" Click="OnReset"/>
@@ -40,6 +41,7 @@
                     <TextBox x:Name="Words" Tag="Ex. affiche, poster" LostKeyboardFocus="OnEdited" KeyDown="OnFieldKey" AutomationProperties.Name="Mots-clés"/>
                     <CheckBox x:Name="Wall" Content="Grandes images au format écran" Margin="0,8,0,0" HorizontalAlignment="Center" Click="OnWall"/>
                 </StackPanel>
+                </ScrollViewer>
             </Grid>
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>

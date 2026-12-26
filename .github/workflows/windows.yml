@@ -39,10 +39,6 @@ jobs:
   fichier-unique:
     runs-on: windows-latest
     timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        compact: ['false', 'true']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -50,7 +46,7 @@ jobs:
           dotnet-version: 10.0.x
       - shell: pwsh
         run: |
-          dotnet publish windows/Epure.App -c Release -p:Essai=true -p:EnableCompressionInSingleFile=${{ matrix.compact }} -o essai -v q --nologo
+          dotnet publish windows/Epure.App -c Release -p:Essai=true -o essai -v q --nologo
           if ($LASTEXITCODE) { exit 1 }
           $made = Get-ChildItem essai -Recurse -File
           if ($made.Count -ne 1) { Write-Output "::error title=Fichier unique::plusieurs fichiers produits : $($made.Name -join ', ')"; exit 1 }
@@ -66,8 +62,14 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: images-essai-${{ matrix.compact }}
+          name: images-essai
           path: rendus
+      - run: ren essai\Epure.exe Epure-essai.exe
+        shell: cmd
+      - uses: actions/upload-artifact@v6
+        with:
+          name: epure-essai
+          path: essai/Epure-essai.exe
 
   # Un nom « essai-windows-… » posé sur un envoi publie le fichier, seulement si tout passe.
   publier:

@@ -11,7 +11,8 @@
     <NeutralLanguage>fr</NeutralLanguage>
   </PropertyGroup>
   <ItemGroup><InternalsVisibleTo Include="Epure.Rendus" /></ItemGroup>
-  <!-- Un seul fichier, sans rien à installer : dotnet publish -p:Essai=true -->
+  <!-- Un seul fichier, sans rien à installer : dotnet publish -p:Essai=true
+       Compressé, il pèserait 59 Mo au lieu de 126, mais prendrait 106 Mo de mémoire au lieu de 37. -->
   <PropertyGroup Condition="'$(Essai)' == 'true'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>

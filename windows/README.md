@@ -1,6 +1,6 @@
 # Épure pour Windows (en cours)
 
-L'app s'ouvre et range déjà, mais elle n'a pas encore d'installateur ni été essayée sur un vrai PC.
+L'app s'ouvre et range déjà, mais elle n'a pas encore été essayée sur un vrai PC. Un [fichier d'essai](https://github.com/aymericdrzs/Epure/releases) est disponible, avec son [mode d'emploi](ESSAI.md).
 
 | Accueil | Rangement | Doublons |
 |---|---|---|
@@ -23,9 +23,12 @@ L'app s'ouvre et range déjà, mais elle n'a pas encore d'installateur ni été 
 dotnet run --project windows/Epure.App
 dotnet run --project windows/Epure.Tests
 dotnet run --project windows/Epure.Rendus -- rendus
+dotnet publish windows/Epure.App -c Release -p:Essai=true -o essai   # le fichier unique
 ```
 
-À chaque envoi, GitHub range les images de tous les écrans dans la branche `rendus-windows`.
+À chaque envoi, GitHub range les images de tous les écrans dans la branche `rendus-windows`, et essaie le fichier unique depuis une fausse clé USB. Un nom `essai-windows-2` posé sur un envoi (`git tag`) publie ce fichier, seulement si tout passe.
+
+Google Drive, qui se présente comme un disque, n'est jamais proposé : y déplacer des fichiers changerait aussi le Drive en ligne.
 
 ## Même rangement que sur Mac
 
