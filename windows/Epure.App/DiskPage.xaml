@@ -8,7 +8,7 @@
             <TextBlock x:Name="Headline" Style="{StaticResource PageTitle}"/>
             <TextBlock x:Name="Note" Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <ComboBox x:Name="Picker" DisplayMemberPath="Text" Width="270" SelectionChanged="OnPick" AutomationProperties.Name="Disque ou dossier"/>
+                <ComboBox x:Name="Picker" Width="270" SelectionChanged="OnPick" AutomationProperties.Name="Disque ou dossier"/>
                 <Button x:Name="Analyse" Content="Analyser" Style="{StaticResource Primary}" Margin="10,0,0,0" Click="OnAnalyse"/>
                 <Button x:Name="Stop" Content="Arrêter" Margin="10,0,0,0" Click="OnStop" Visibility="Collapsed"/>
             </StackPanel>

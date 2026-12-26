@@ -27,7 +27,7 @@ internal static class Program
         Console.OutputEncoding = Encoding.UTF8;
         output = Path.GetFullPath(args.Length > 0 ? args[0] : "rendus"); Directory.CreateDirectory(output);
         App.Driven = true; App.UseFrench();
-        app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown }; app.InitializeComponent();
+        app = new App(); app.InitializeComponent(); app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         app.DispatcherUnhandledException += (_, e) => { e.Handled = true; Check(false, $"erreur dans l'app : {e.Exception.GetType().Name} : {e.Exception.Message} {Where(e.Exception)}"); };
         var tmp = Path.Combine(Disk.Real(Path.GetTempPath())!, "epure-rendus-" + Guid.NewGuid().ToString("N"));
@@ -56,7 +56,7 @@ internal static class Program
         var f = new DispatcherFrame(); var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
         t.Tick += (_, _) => { t.Stop(); f.Continue = false; }; t.Start(); Dispatcher.PushFrame(f);
     }
-    private static bool Until(Func<bool> done, double max = 20)
+    private static bool Until(Func<bool> done, double max = 8)
     {
         for (var end = DateTime.Now.AddSeconds(max); DateTime.Now < end; Wait(0.05)) if (done()) return true;
         return done();
@@ -74,7 +74,9 @@ internal static class Program
     /// <summary>Clic par l'accessibilité, comme un lecteur d'écran : le bouton doit exister, être visible et actif.</summary>
     private static void Click(string text)
     {
-        var b = Seen<Button>().FirstOrDefault(x => Text(x).Contains(text));
+        // Une question ouverte masque la page : seuls ses boutons comptent.
+        var here = (SheetOpen ? All((DependencyObject)window.FindName("Sheet")) : All(window)).OfType<Button>().Where(x => x.IsVisible).ToList();
+        var b = here.Find(x => Text(x).Trim('\uE76B', ' ') == text) ?? here.Find(x => Text(x).Contains(text));
         if (b is not { IsEnabled: true }) { Check(false, $"bouton « {text} » {(b == null ? "introuvable" : "inactif")}"); return; }
         ((IInvokeProvider)new ButtonAutomationPeer(b).GetPattern(PatternInterface.Invoke)).Invoke(); Wait(0.25);
     }
@@ -86,7 +88,7 @@ internal static class Program
     }
     private static void Choose(string combo, string item)
     {
-        var c = Named<ComboBox>(combo); var i = c.Items.Cast<object>().FirstOrDefault(x => x.ToString()!.Contains("Text = " + item));
+        var c = Named<ComboBox>(combo); var i = c.Items.Cast<object>().FirstOrDefault(x => x.ToString()!.StartsWith(item));
         if (i == null) { Check(false, $"« {item} » absent de la liste {combo}"); return; }
         c.SelectedItem = i; Wait(0.3);
     }

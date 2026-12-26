@@ -14,9 +14,9 @@
             <Grid Margin="0,0,18,0">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <TextBlock Text="Comment ranger" Style="{StaticResource ColumnTitle}"/>
-                <ComboBox x:Name="Profiles" Grid.Row="1" DisplayMemberPath="Text" SelectionChanged="OnProfile" AutomationProperties.Name="Profil de rangement"/>
+                <ComboBox x:Name="Profiles" Grid.Row="1" SelectionChanged="OnProfile" AutomationProperties.Name="Profil de rangement"/>
                 <TextBlock x:Name="About" Grid.Row="2" Style="{StaticResource PageNote}" FontSize="12" Margin="0,8,0,10"/>
-                <ListBox x:Name="Tree" Grid.Row="3" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource TreeLine}" SelectionChanged="OnShelf" AutomationProperties.Name="Dossiers du profil">
+                <ListBox x:Name="Tree" Grid.Row="3" MinHeight="90" Margin="0,4,0,0" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource TreeLine}" SelectionChanged="OnShelf" AutomationProperties.Name="Dossiers du profil">
                     <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Text}" Margin="{Binding Indent}" TextTrimming="CharacterEllipsis"/></DataTemplate></ListBox.ItemTemplate>
                 </ListBox>
                 <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
@@ -52,7 +52,7 @@
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
             <Button x:Name="Undo" Content="Annuler le dernier rangement" Click="OnUndo"/>
             <Button x:Name="Target" Click="OnTarget" ToolTip="Choisir un autre dossier ou disque d’arrivée"/>
-            <ComboBox x:Name="Dates" DisplayMemberPath="Text" Width="140" Margin="5,0" SelectionChanged="OnDates" AutomationProperties.Name="Sous-dossiers par date"/>
+            <ComboBox x:Name="Dates" Width="140" Margin="5,0" SelectionChanged="OnDates" AutomationProperties.Name="Sous-dossiers par date"/>
             <Button x:Name="Go" Style="{StaticResource Primary}" Click="OnSort"/>
         </StackPanel>
     </Grid>

@@ -8,7 +8,7 @@ namespace Epure.Ui;
 /// <summary>Contenu d'un disque et doublons. L'analyse ne fait que lire.</summary>
 public partial class DiskPage : UserControl, IScreen
 {
-    private sealed record Choice(string Text, string? Path, long Used = 0);
+    private sealed record Choice(string Text, string? Path, long Used = 0) { public override string ToString() => Text; }
 
     private readonly MainWindow host;
     private readonly Env env;

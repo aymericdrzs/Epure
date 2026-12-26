@@ -8,7 +8,7 @@ namespace Epure.Ui;
 /// <summary>Rangement d'un dossier : profil à gauche, aperçu à droite, rien ne bouge avant l'accord.</summary>
 public partial class SortPage : UserControl, IScreen
 {
-    private sealed record Choice(string Text, string? Id = null, DateMode Mode = DateMode.None);
+    private sealed record Choice(string Text, string? Id = null, DateMode Mode = DateMode.None) { public override string ToString() => Text; }
     private sealed record Line(string Text, Thickness Indent);
 
     private readonly MainWindow host;
@@ -83,7 +83,7 @@ public partial class SortPage : UserControl, IScreen
         foreach (var x in new Control[] { Undo, Target, Dates, Profiles, Edit, Back, List }) x.IsEnabled = !Busy;
         Editor.IsEnabled = !Busy; Make.IsEnabled = !Busy && profile.Kind != Kind.calendar;
         var original = Profile.Builtins.Exists(b => b.Id == profile.Id);
-        Rename.IsEnabled = Delete.IsEnabled = !original; Reset.IsEnabled = original;
+        Rename.Visibility = Delete.Visibility = original ? Visibility.Collapsed : Visibility.Visible; Reset.Visibility = original ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SetBusy(bool on, string text = "") { Busy = on; if (on) { Headline.Text = text; Note.Text = " "; } Refresh(); }
@@ -98,7 +98,7 @@ public partial class SortPage : UserControl, IScreen
         Profiles.SelectedItem = all.Find(c => c.Id == profile.Id);
         About.Text = (profile.Id, profile.Kind) switch
         {
-            ("epure", _) => "Des dossiers par type et par sujet. Le reste va dans « Autres ».",
+            ("epure", _) => "Des dossiers par type et par sujet. Le reste va dans « Autres ».",
             ("etudes", _) => "Un disque complet : école, portfolio, papiers, photos, ressources. Ce qui n’a pas sa place ne bouge pas.",
             (_, Kind.calendar) => "Vos documents de bureau, classés par date. Les autres fichiers ne bougent pas.",
             (_, Kind.mirror) => "L’arborescence de votre disque : tri par nom de projet, puis par type.",
@@ -173,6 +173,7 @@ public partial class SortPage : UserControl, IScreen
     {
         var open = Editor.Visibility != Visibility.Visible;
         Editor.Visibility = open ? Visibility.Visible : Visibility.Collapsed; Edit.Content = open ? "Terminer" : "Modifier ce profil";
+        About.Visibility = open ? Visibility.Collapsed : Visibility.Visible;            // laisse la place aux dossiers
         UpdateLayout(); if (Tree.SelectedItem != null) Tree.ScrollIntoView(Tree.SelectedItem);
     }
 
