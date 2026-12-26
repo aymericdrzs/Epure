@@ -59,7 +59,7 @@ Le menu Rangement > Analyser un disque dur montre ce que contient un disque exte
 ## Développement
 
 ```bash
-./build.sh        # compile build/Epure.app et dist/Epure.dmg
+./build.sh        # compile build.noindex/Epure.app et dist/Epure.dmg
 ./build.sh test   # teste sur de faux fichiers
 ```
 

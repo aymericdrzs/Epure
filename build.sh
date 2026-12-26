@@ -1,30 +1,30 @@
 #!/bin/zsh
 # Nécessite les outils Xcode (xcode-select --install)
-# ./build.sh : compile build/Epure.app et dist/Epure.dmg      ./build.sh test : lance les tests
+# ./build.sh : compile build.noindex/Epure.app et dist/Epure.dmg      ./build.sh test : lance les tests
 set -e
 cd "${0:A:h}"
-mkdir -p build
+mkdir -p build.noindex
 CC=(clang -Os -Wall -Wextra -c src/scanner.c)
 SW=(-swift-version 5 -import-objc-header src/scanner.h)
 if [[ "$1" == test ]]; then
-  $CC -o build/scanner.o
-  swiftc -O $SW build/scanner.o src/Engine.swift src/Sorter.swift src/DiskScan.swift tests/tri.swift tests/disque.swift tests/main.swift -o build/tests && exec build/tests
+  $CC -o build.noindex/scanner.o
+  swiftc -O $SW build.noindex/scanner.o src/Engine.swift src/Sorter.swift src/DiskScan.swift tests/tri.swift tests/disque.swift tests/main.swift -o build.noindex/tests && exec build.noindex/tests
 fi
-A=build/Epure.app
-rm -rf $A; mkdir -p $A/Contents/{MacOS,Resources} build/Epure.iconset
+A=build.noindex/Epure.app
+rm -rf $A; mkdir -p $A/Contents/{MacOS,Resources} build.noindex/Epure.iconset
 # Une version par type de processeur, à partir de macOS 13
 pids=()
 for arch in arm64 x86_64; do
   (
   T=$arch-apple-macos13.0
-  $CC -target $T -o build/scanner-$arch.o
-  swiftc -Osize -target $T $SW build/scanner-$arch.o src/Engine.swift src/Sorter.swift src/DiskScan.swift src/App.swift src/SorterWindow.swift src/DiskWindow.swift src/main.swift -o build/Epure-$arch
+  $CC -target $T -o build.noindex/scanner-$arch.o
+  swiftc -Osize -target $T $SW build.noindex/scanner-$arch.o src/Engine.swift src/Sorter.swift src/DiskScan.swift src/App.swift src/SorterWindow.swift src/DiskWindow.swift src/main.swift -o build.noindex/Epure-$arch
   ) & pids+=($!)
 done
 for p in $pids; do wait $p; done
-lipo -create build/Epure-arm64 build/Epure-x86_64 -output $A/Contents/MacOS/Epure
+lipo -create build.noindex/Epure-arm64 build.noindex/Epure-x86_64 -output $A/Contents/MacOS/Epure
 strip -x $A/Contents/MacOS/Epure
-swift icon.swift build/Epure.iconset && iconutil -c icns build/Epure.iconset -o $A/Contents/Resources/Epure.icns
+swift icon.swift build.noindex/Epure.iconset && iconutil -c icns build.noindex/Epure.iconset -o $A/Contents/Resources/Epure.icns
 cat > $A/Contents/Info.plist <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -48,7 +48,7 @@ P
 codesign --force --sign - $A
 
 # Installateur : un seul fichier à copier sur un disque
-S=build/dmg; rm -rf $S build/Epure.dmg; mkdir $S
+S=build.noindex/dmg; rm -rf $S build.noindex/Epure.dmg; mkdir $S
 ditto $A "$S/Épure.app"
 ln -s /Applications $S/Applications
 cat > "$S/Lisez-moi.txt" <<P
@@ -63,7 +63,7 @@ puis « Ouvrir quand même » en bas de la page.
 
 Nécessite macOS 13 ou plus récent.
 P
-hdiutil create -quiet -volname "Épure" -srcfolder $S -fs HFS+ -format UDZO build/Epure.dmg
+hdiutil create -quiet -volname "Épure" -srcfolder $S -fs HFS+ -format UDZO build.noindex/Epure.dmg
 rm -rf $S
-mkdir -p dist docs; cp build/Epure.dmg dist/; cp build/Epure.iconset/icon_128x128@2x.png docs/icon.png
+mkdir -p dist docs; cp build.noindex/Epure.dmg dist/; cp build.noindex/Epure.iconset/icon_128x128@2x.png docs/icon.png
 echo "OK : $PWD/$A et dist/Epure.dmg"
