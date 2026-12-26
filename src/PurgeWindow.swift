@@ -37,9 +37,9 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
     private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 660),
                                   styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
     private let headline = NSTextField(labelWithString: ""), subtitle = NSTextField(labelWithString: "")
-    private let bar = NSProgressIndicator(), outline = NSOutlineView(), selection = NSTextField(labelWithString: "")
-    private let scanButton = NSButton(title: "Analyser", target: nil, action: nil)
-    private let trashButton = NSButton(title: "Mettre à la corbeille…", target: nil, action: nil)
+    private let bar = Bar(), outline = NSOutlineView(), selection = NSTextField(labelWithString: "")
+    private let scanButton = NSButton(title: "Analyser de nouveau", target: nil, action: nil)
+    private let trashButton = PrimaryButton("Mettre à la corbeille…")
 
     init(_ m: PurgeMode) { mode = m; super.init(); build() }
 
@@ -49,30 +49,22 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
     }
 
     private func build() {
-        window.title = mode.title; headline.stringValue = mode.title; window.titleVisibility = .hidden; window.titlebarAppearsTransparent = true
-        window.isReleasedWhenClosed = false; window.delegate = self; window.minSize = NSSize(width: 640, height: 440); window.center()
-        headline.font = .systemFont(ofSize: 28, weight: .semibold)
-        subtitle.font = .systemFont(ofSize: 13); subtitle.textColor = .secondaryLabelColor; subtitle.lineBreakMode = .byTruncatingTail
-        selection.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular); selection.lineBreakMode = .byTruncatingTail
-        for f in [subtitle, selection] { f.setContentCompressionResistancePriority(.init(1), for: .horizontal) }
-        bar.isIndeterminate = false; bar.minValue = 0; bar.maxValue = 1; bar.isHidden = true
+        window.title = mode.title; headline.stringValue = mode.title; window.delegate = self
+        window.minSize = NSSize(width: 640, height: 460); window.center(); window.dress(headline, subtitle)
+        bar.isHidden = true
         let col = NSTableColumn(identifier: .init("p")); outline.addTableColumn(col); outline.outlineTableColumn = col
         outline.headerView = nil; outline.style = .inset; outline.backgroundColor = .clear; outline.selectionHighlightStyle = .none
         outline.dataSource = self; outline.delegate = self
         let scroll = NSScrollView(); scroll.documentView = outline; scroll.hasVerticalScroller = true; scroll.drawsBackground = false
-        for (b, a) in [(scanButton, #selector(scan)), (trashButton, #selector(confirm))] { b.target = self; b.action = a; b.bezelStyle = .rounded }
-        let footer = NSStackView(views: [selection, NSView(), scanButton, trashButton]), c = window.contentView!
-        for v in [headline, subtitle, bar, scroll, footer] as [NSView] { v.translatesAutoresizingMaskIntoConstraints = false; c.addSubview(v) }
+        scanButton.target = self; scanButton.action = #selector(scan); scanButton.bezelStyle = .rounded
+        trashButton.target = self; trashButton.action = #selector(confirm)
+        let foot = footer(selection, [scanButton, trashButton]), c = window.contentView!
+        for v in [bar, scroll, foot] as [NSView] { v.translatesAutoresizingMaskIntoConstraints = false; c.addSubview(v) }
         NSLayoutConstraint.activate([
-            headline.topAnchor.constraint(equalTo: c.topAnchor, constant: 40), headline.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 28),
-            subtitle.topAnchor.constraint(equalTo: headline.bottomAnchor, constant: 4), subtitle.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            subtitle.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -28),
-            bar.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 8), bar.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            bar.trailingAnchor.constraint(equalTo: subtitle.trailingAnchor),
-            scroll.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 8), scroll.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 12),
-            scroll.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -12), scroll.bottomAnchor.constraint(equalTo: footer.topAnchor, constant: -12),
-            footer.leadingAnchor.constraint(equalTo: headline.leadingAnchor), footer.trailingAnchor.constraint(equalTo: subtitle.trailingAnchor),
-            footer.bottomAnchor.constraint(equalTo: c.bottomAnchor, constant: -18),
+            bar.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 14), bar.centerXAnchor.constraint(equalTo: c.centerXAnchor), bar.widthAnchor.constraint(equalToConstant: 320),
+            scroll.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 18), scroll.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 12),
+            scroll.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -12), scroll.bottomAnchor.constraint(equalTo: foot.topAnchor, constant: -12),
+            foot.centerXAnchor.constraint(equalTo: c.centerXAnchor), foot.widthAnchor.constraint(lessThanOrEqualTo: c.widthAnchor, constant: -56), foot.bottomAnchor.constraint(equalTo: c.bottomAnchor, constant: -20),
         ])
     }
 
@@ -118,7 +110,8 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
             subtitle.stringValue = !scanned ? "Analyse interrompue." : all.isEmpty ? mode.empty
                 : mode.hint(all)
         }
-        selection.stringValue = c.isEmpty ? "Rien de coché" : "\(c.count) coché\(c.count > 1 ? "s" : ""), \(octets(c.reduce(0) { $0 + $1.size }))"
+        selection.stringValue = c.isEmpty ? (all.isEmpty || !idle ? " " : "Cochez ce que vous voulez retirer") : "\(c.count) coché\(c.count > 1 ? "s" : ""), \(octets(c.reduce(0) { $0 + $1.size }))"
+        selection.textColor = c.isEmpty ? .secondaryLabelColor : Theme.text
         scanButton.isEnabled = idle; trashButton.isEnabled = idle && !c.isEmpty
     }
 
@@ -135,7 +128,7 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
             + "\n\n" + mode.note
         a.addButton(withTitle: "Mettre à la corbeille"); a.addButton(withTitle: "Annuler")
         let apps = source as? AppScan, extra = apps?.residues(leaving: items) ?? []
-        let also = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+        let also = Check(checkboxWithTitle: "", target: nil, action: nil)
         if apps != nil { a.accessoryView = residueList(extra, also) }
         a.beginSheetModal(for: window) { r in
             guard r == .alertFirstButtonReturn else { return }
@@ -210,7 +203,7 @@ final class PurgeWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NS
             row.detail.stringValue = i.reason; row.detail.toolTip = i.reason
             row.badge.stringValue = i.locked || i.kind == .usedApp ? "" : i.kind.proven ? "Copie vérifiée" : "À vérifier"
             row.check.isHidden = i.locked
-            row.badge.textColor = i.kind.proven ? .systemGreen : .systemOrange
+            row.badge.textColor = i.kind.proven ? Theme.text : Theme.warn
             row.size.stringValue = octets(i.size); row.check.state = i.selected ? .on : .off
             row.check.setAccessibilityLabel(row.title.stringValue)
         }

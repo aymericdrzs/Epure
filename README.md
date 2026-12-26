@@ -5,7 +5,7 @@
 Application macOS légère qui montre ce qui occupe inutilement le disque, aide à le supprimer et range Téléchargements.
 
 - Vous lancez l'analyse, vous cochez, vous supprimez : rien n'est coché ni supprimé sans vous
-- Native (AppKit et un scanner en C) : environ 45 Mo de RAM fenêtre ouverte, 0 % CPU au repos
+- Native (AppKit et un scanner en C) : quelques dizaines de Mo de RAM fenêtre ouverte, 0 % CPU au repos
 - Aucun processus en arrière-plan : fermer la fenêtre quitte l'app
 - Aucune connexion à Internet
 - Apple Silicon et Intel, macOS 13 ou plus récent
@@ -44,6 +44,7 @@ Le menu Rangement trie Téléchargements, ou un autre dossier, par type et par d
 
 - Des profils au choix, un pour Téléchargements et un pour les disques :
   - **Épure** : dossiers par type et mots-clés
+  - **Études et création** : un disque complet et numéroté, de l'école aux loisirs en passant par le portfolio, les papiers, les photos et les ressources
   - **Bureautique : année, mois** et **année, mois, semaine** : les documents de bureau classés selon la date écrite dans leur nom, sinon leur dernière modification
   - **Copie d'un disque** : reprend l'arborescence d'un ou plusieurs disques sur trois niveaux, y range par nom et par type, et laisse en place ce qui n'y a pas sa place
 - Un bouton pour créer d'avance tous les dossiers d'un profil sur un disque neuf

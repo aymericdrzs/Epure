@@ -22,9 +22,10 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     private let store_ = ProfileStore.shared
     /// Téléchargements et les disques gardent chacun leur profil.
     private var isDownloads: Bool { source.standardizedFileURL == FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0].standardizedFileURL }
-    private let wallpaperCheck = NSButton(checkboxWithTitle: "Grandes images au format écran", target: nil, action: nil)
+    private let wallpaperCheck = Check(checkboxWithTitle: "Grandes images au format écran", target: nil, action: nil)
     private let undoButton = NSButton(title: "Annuler le dernier rangement", target: nil, action: nil)
-    private let sortButton = NSButton(title: "Ranger", target: nil, action: nil)
+    private let sortButton = PrimaryButton("Ranger"), editButton = NSButton(title: "Modifier ce profil", target: nil, action: nil)
+    private let about = NSTextField(wrappingLabelWithString: ""), fields = NSStackView()
     private let destButton = NSButton(title: "", target: nil, action: nil)
     private let removeButton = NSButton(title: "Retirer", target: nil, action: nil)
     private let subButton = NSButton(title: "Sous-dossier", target: nil, action: nil)
@@ -86,12 +87,8 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     // MARK: Construction
 
     private func build() {
-        window.title = "Ranger"; window.titleVisibility = .hidden; window.titlebarAppearsTransparent = true
-        window.isReleasedWhenClosed = false; window.delegate = self
-        window.minSize = NSSize(width: 820, height: 560); window.center()
-        headline.font = .systemFont(ofSize: 28, weight: .semibold); headline.lineBreakMode = .byTruncatingMiddle
-        subtitle.font = .systemFont(ofSize: 13); subtitle.textColor = .secondaryLabelColor
-        for f in [headline, subtitle] { f.setContentCompressionResistancePriority(.init(1), for: .horizontal) }
+        window.title = "Ranger"; window.delegate = self
+        window.minSize = NSSize(width: 820, height: 600); window.center(); window.dress(headline, subtitle)
 
         table.addTableColumn(NSTableColumn(identifier: .init("s"))); table.headerView = nil; table.style = .inset
         table.rowHeight = 26; table.dataSource = self; table.delegate = self; table.backgroundColor = .clear
@@ -104,15 +101,16 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
         }
         let left = scroller(table), right = scroller(outline)
 
-        func button(_ b: NSButton, _ a: Selector) { b.target = self; b.action = a; b.bezelStyle = .rounded }
-        let add = NSButton(title: "Ajouter", target: nil, action: nil), reset = resetButton
-        button(add, #selector(addShelf)); button(subButton, #selector(addSub)); button(removeButton, #selector(removeShelf)); button(reset, #selector(resetShelves))
-        for b in [add, subButton, removeButton, reset] { b.controlSize = .small; b.font = .systemFont(ofSize: 11) }
+        func button(_ b: NSButton, _ a: Selector) { b.target = self; b.action = a; if !(b is PrimaryButton) { b.bezelStyle = .rounded } }
+        let add = NSButton(title: "Ajouter", target: nil, action: nil)
+        button(add, #selector(addShelf)); button(subButton, #selector(addSub)); button(removeButton, #selector(removeShelf)); button(resetButton, #selector(resetShelves))
+        for b in [add, subButton, removeButton, resetButton, treeButton, editButton] { b.controlSize = .small; b.font = .systemFont(ofSize: 11) }
         button(undoButton, #selector(undoLast)); button(sortButton, #selector(confirmSort)); button(destButton, #selector(chooseDestination))
+        button(treeButton, #selector(createFolders)); button(editButton, #selector(toggleEditor))
+        treeButton.toolTip = "Crée d’avance tous les dossiers de ce profil, vides. Pratique pour un disque neuf."
         DateMode.allCases.forEach { datePopup.addItem(withTitle: $0.title) }
-        datePopup.autoenablesItems = false; profilePopup.autoenablesItems = false
-        profilePopup.target = self; profilePopup.action = #selector(profileChanged); profilePopup.setAccessibilityLabel("Profil")
-        button(treeButton, #selector(createFolders)); treeButton.controlSize = .small; treeButton.font = .systemFont(ofSize: 11)
+        datePopup.autoenablesItems = false; profilePopup.autoenablesItems = false; datePopup.setAccessibilityLabel("Sous-dossiers par date")
+        profilePopup.target = self; profilePopup.action = #selector(profileChanged); profilePopup.setAccessibilityLabel("Profil de rangement")
         datePopup.target = self; datePopup.action = #selector(dateChanged)
         wallpaperCheck.target = self; wallpaperCheck.action = #selector(edited)
 
@@ -124,38 +122,36 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
             f.widthAnchor.constraint(equalToConstant: 300).isActive = true
             return s
         }
-        let treeTitle = NSTextField(labelWithString: "Profil"); treeTitle.font = .systemFont(ofSize: 13, weight: .semibold)
-        let head = NSStackView(views: [treeTitle, profilePopup]); profilePopup.setContentHuggingPriority(.init(1), for: .horizontal); profilePopup.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-        let editor = NSStackView(views: [head, left, NSStackView(views: [add, subButton, removeButton, reset]), treeButton,
-                                         labelled("Nom du dossier", nameField, "Ex. Images/Affiches"),
-                                         labelled("Types de fichiers", extField, "Ex. jpg, png"),
-                                         labelled("Mots-clés dans le nom ou le site d’origine", wordField, "Ex. affiche, poster"), wallpaperCheck])
-        editor.orientation = .vertical; editor.alignment = .leading; editor.spacing = 8
-        let footer = NSStackView(views: [undoButton, NSView(), destButton, datePopup, sortButton])
-        let c = window.contentView!
-        for v in [headline, subtitle, editor, right, footer] as [NSView] { v.translatesAutoresizingMaskIntoConstraints = false; c.addSubview(v) }
+        func title(_ t: String) -> NSTextField { let l = NSTextField(labelWithString: t); l.font = .systemFont(ofSize: 13, weight: .semibold); l.textColor = Theme.text; return l }
+        about.font = .systemFont(ofSize: 12); about.textColor = .secondaryLabelColor; about.alignment = .center; about.isSelectable = false; about.preferredMaxLayoutWidth = 300
+        profilePopup.setContentHuggingPriority(.init(1), for: .horizontal); profilePopup.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+        // Les réglages d'un dossier n'apparaissent que si on les demande.
+        fields.setViews([NSStackView(views: [add, subButton, removeButton, resetButton]), labelled("Nom du dossier", nameField, "Ex. Images/Affiches"),
+                         labelled("Types de fichiers", extField, "Ex. jpg, png"), labelled("Mots-clés dans le nom ou le site d’origine", wordField, "Ex. affiche, poster"), wallpaperCheck], in: .top)
+        fields.orientation = .vertical; fields.alignment = .centerX; fields.spacing = 8; fields.isHidden = true
+        let editor = NSStackView(views: [title("Comment ranger"), profilePopup, about, left, NSStackView(views: [editButton, treeButton]), fields])
+        editor.orientation = .vertical; editor.alignment = .centerX; editor.spacing = 9
+        let preview = NSStackView(views: [title("Ce qui va bouger"), right]); preview.orientation = .vertical; preview.alignment = .centerX; preview.spacing = 9
+        let foot = footer(nil, [undoButton, destButton, datePopup, sortButton]), c = window.contentView!
+        for v in [editor, preview, foot] as [NSView] { v.translatesAutoresizingMaskIntoConstraints = false; c.addSubview(v) }
         NSLayoutConstraint.activate([
-            headline.topAnchor.constraint(equalTo: c.topAnchor, constant: 40),
-            headline.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 28),
-            headline.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -28),
-            subtitle.topAnchor.constraint(equalTo: headline.bottomAnchor, constant: 4),
-            subtitle.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            subtitle.trailingAnchor.constraint(equalTo: headline.trailingAnchor),
-            editor.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 20),
-            editor.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            editor.widthAnchor.constraint(equalToConstant: 300),
-            left.widthAnchor.constraint(equalToConstant: 300), head.widthAnchor.constraint(equalToConstant: 300),
-            right.topAnchor.constraint(equalTo: editor.topAnchor),
-            right.leadingAnchor.constraint(equalTo: editor.trailingAnchor, constant: 20),
-            right.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -12),
-            right.bottomAnchor.constraint(equalTo: editor.bottomAnchor),
-            footer.topAnchor.constraint(equalTo: editor.bottomAnchor, constant: 14),
-            footer.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            footer.trailingAnchor.constraint(equalTo: headline.trailingAnchor),
-            footer.bottomAnchor.constraint(equalTo: c.bottomAnchor, constant: -18),
+            editor.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 22),
+            editor.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 28), editor.widthAnchor.constraint(equalToConstant: 300),
+            left.widthAnchor.constraint(equalToConstant: 300), profilePopup.widthAnchor.constraint(equalToConstant: 300), about.widthAnchor.constraint(equalToConstant: 300),
+            preview.topAnchor.constraint(equalTo: editor.topAnchor), preview.leadingAnchor.constraint(equalTo: editor.trailingAnchor, constant: 20),
+            preview.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -12), preview.bottomAnchor.constraint(equalTo: editor.bottomAnchor), right.widthAnchor.constraint(equalTo: preview.widthAnchor),
+            foot.topAnchor.constraint(equalTo: editor.bottomAnchor, constant: 16), foot.centerXAnchor.constraint(equalTo: c.centerXAnchor), foot.bottomAnchor.constraint(equalTo: c.bottomAnchor, constant: -20),
         ])
         fillProfiles(); table.reloadData(); table.selectRowIndexes([0], byExtendingSelection: false); fillEditor()
     }
+
+    @objc private func toggleEditor() {
+        window.makeFirstResponder(nil)
+        fields.isHidden.toggle(); editButton.title = fields.isHidden ? "Modifier ce profil" : "Terminer"
+        if table.selectedRow >= 0 { table.scrollRowToVisible(table.selectedRow) }
+    }
+
+    func tableView(_ t: NSTableView, rowViewForRow row: Int) -> NSTableRowView? { MintRow() }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool { !busy }
 
@@ -207,13 +203,15 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
     private func refreshButtons() {
         let c = chosen
         if !busy {
-            subtitle.stringValue = entries.isEmpty ? "Rien à ranger dans ce dossier"
-                : "\(c.count) élément\(c.count > 1 ? "s" : "") à ranger, \(octets(c.reduce(0) { $0 + $1.entry.size })). Décochez ce qui doit rester en place."
-                    + (aside > 0 ? " \(aside) sans place dans ce profil, laissé\(aside > 1 ? "s" : "") ici." : "")
+            subtitle.stringValue = entries.isEmpty ? "Tout est déjà rangé ici."
+                : "\(c.count) élément\(c.count > 1 ? "s" : "") à ranger, \(octets(c.reduce(0) { $0 + $1.entry.size }))."
+                    + (aside > 0 ? " \(aside) \(aside > 1 ? "resteront" : "restera") en place, faute de dossier dans ce profil." : " Décochez ce qui ne doit pas bouger.")
         }
+        sortButton.title = c.isEmpty ? "Ranger" : "Ranger \(c.count) élément\(c.count > 1 ? "s" : "")"
         sortButton.isEnabled = !busy && !c.isEmpty
-        undoButton.isEnabled = !busy && FileManager.default.fileExists(atPath: SorterWindow.journalURL.path)
-        destButton.title = destination.map { "Vers : \(name($0))" } ?? "Vers : même dossier"
+        undoButton.isEnabled = !busy; undoButton.isHidden = !FileManager.default.fileExists(atPath: SorterWindow.journalURL.path)
+        editButton.isEnabled = !busy
+        destButton.title = destination.map { "Vers : \(name($0))" } ?? "Dans ce dossier"
         for b in [destButton, removeButton, subButton] as [NSControl] { b.isEnabled = !busy }
         datePopup.isEnabled = !busy; profilePopup.isEnabled = !busy; treeButton.isEnabled = !busy && profile.kind != .calendar; resetButton.isEnabled = !busy && profile.builtin != nil; table.isEnabled = !busy
         for f in [extField, wordField] { f.isEnabled = !busy }
@@ -232,7 +230,7 @@ final class SorterWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
             profilePopup.addItem(withTitle: t); profilePopup.lastItem!.tag = tag
             if tag > 2 { profilePopup.lastItem!.isEnabled = profile.builtin == nil }
         }
-        selectProfile()
+        selectProfile(); about.stringValue = profile.about
         datePopup.selectItem(at: profile.dates.rawValue)
         datePopup.item(at: 0)!.isEnabled = profile.kind != .calendar      // une archive par date a toujours une date
     }

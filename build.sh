@@ -18,7 +18,7 @@ for arch in arm64 x86_64; do
   (
   T=$arch-apple-macos13.0
   $CC -target $T -o build.noindex/scanner-$arch.o
-  swiftc -Osize -target $T $SW build.noindex/scanner-$arch.o src/Engine.swift src/Sorter.swift src/Profiles.swift src/DiskScan.swift src/Purge.swift src/Residues.swift src/Apps.swift src/App.swift src/SorterWindow.swift src/DiskWindow.swift src/PurgeWindow.swift src/main.swift -o build.noindex/Epure-$arch
+  swiftc -Osize -target $T $SW build.noindex/scanner-$arch.o src/Engine.swift src/Sorter.swift src/Profiles.swift src/DiskScan.swift src/Purge.swift src/Residues.swift src/Apps.swift src/Theme.swift src/App.swift src/SorterWindow.swift src/DiskWindow.swift src/PurgeWindow.swift src/main.swift -o build.noindex/Epure-$arch
   ) & pids+=($!)
 done
 for p in $pids; do wait $p; done

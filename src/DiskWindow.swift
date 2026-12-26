@@ -30,11 +30,12 @@ final class DiskWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NSO
     private var timer: Timer?
     private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 660),
                                   styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-    private let headline = NSTextField(labelWithString: "Analyser un disque"), subtitle = NSTextField(labelWithString: "")
-    private let picker = NSPopUpButton(), bar = NSProgressIndicator(), outline = NSOutlineView()
-    private let scanButton = NSButton(title: "Analyser", target: nil, action: nil)
+    private let headline = NSTextField(labelWithString: "Disque dur"), subtitle = NSTextField(labelWithString: "")
+    private let picker = NSPopUpButton(), bar = Bar(), outline = NSOutlineView()
+    private let scanButton = PrimaryButton("Analyser"), dupMain = PrimaryButton("Chercher les doublons")
+    private let empty = NSStackView(), advice = NSTextField(wrappingLabelWithString: "")
     private let dupButton = NSButton(title: "Chercher les doublons", target: nil, action: nil)
-    private let moveButton = NSButton(title: "Mettre les doublons de côté…", target: nil, action: nil)
+    private let moveButton = PrimaryButton("Mettre les doublons de côté…")
     private let sortButton = NSButton(title: "Ranger…", target: nil, action: nil)
     private let undoButton = NSButton(title: "Remettre les doublons", target: nil, action: nil)
 
@@ -46,37 +47,29 @@ final class DiskWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NSO
     }
 
     private func build() {
-        window.title = "Analyser un disque"; window.titleVisibility = .hidden; window.titlebarAppearsTransparent = true
-        window.isReleasedWhenClosed = false; window.delegate = self; window.minSize = NSSize(width: 760, height: 480); window.center()
-        headline.font = .systemFont(ofSize: 28, weight: .semibold)
-        subtitle.font = .systemFont(ofSize: 13); subtitle.textColor = .secondaryLabelColor
-        for f in [headline, subtitle] { f.lineBreakMode = .byTruncatingMiddle; f.setContentCompressionResistancePriority(.init(1), for: .horizontal) }
-        bar.isIndeterminate = false; bar.minValue = 0; bar.maxValue = 1; bar.isHidden = true
+        window.title = "Disque dur"; window.delegate = self; window.minSize = NSSize(width: 700, height: 500); window.center(); window.dress(headline, subtitle)
+        bar.isHidden = true
         let col = NSTableColumn(identifier: .init("d")); outline.addTableColumn(col); outline.outlineTableColumn = col
         outline.headerView = nil; outline.style = .inset; outline.backgroundColor = .clear; outline.selectionHighlightStyle = .none
         outline.dataSource = self; outline.delegate = self
         let scroll = NSScrollView(); scroll.documentView = outline; scroll.hasVerticalScroller = true; scroll.drawsBackground = false
-        for (b, a) in [(scanButton, #selector(scan)), (dupButton, #selector(findDuplicates)), (moveButton, #selector(confirmMove)), (sortButton, #selector(sortRoot)), (undoButton, #selector(undo))] {
-            b.target = self; b.action = a; b.bezelStyle = .rounded
+        for (b, a) in [(scanButton, #selector(scan)), (dupButton, #selector(findDuplicates)), (dupMain, #selector(findDuplicates)), (moveButton, #selector(confirmMove)), (sortButton, #selector(sortRoot)), (undoButton, #selector(undo))] as [(NSButton, Selector)] {
+            b.target = self; b.action = a; if !(b is PrimaryButton) { b.bezelStyle = .rounded }
         }
         picker.target = self; picker.action = #selector(picked); picker.setAccessibilityLabel("Disque ou dossier")
-        let top = NSStackView(views: [picker, scanButton]), footer = NSStackView(views: [undoButton, NSView(), sortButton, dupButton, moveButton])
-        headline.setContentHuggingPriority(.init(1), for: .horizontal); top.setHuggingPriority(.required, for: .horizontal)
-        let c = window.contentView!
-        for v in [headline, subtitle, top, bar, scroll, footer] as [NSView] { v.translatesAutoresizingMaskIntoConstraints = false; c.addSubview(v) }
+        let top = NSStackView(views: [picker, scanButton]); top.spacing = 10
+        let drive = NSImageView(image: NSImage(systemSymbolName: "externaldrive", accessibilityDescription: nil)!.withSymbolConfiguration(.init(pointSize: 46, weight: .light))!); drive.contentTintColor = Theme.green
+        advice.alignment = .center; advice.font = .systemFont(ofSize: 13); advice.textColor = .secondaryLabelColor; advice.preferredMaxLayoutWidth = 400; advice.isSelectable = false
+        empty.setViews([drive, advice], in: .center); empty.orientation = .vertical; empty.spacing = 14
+        let foot = footer(nil, [undoButton, sortButton, dupButton, dupMain, moveButton]), c = window.contentView!
+        for v in [top, bar, scroll, empty, foot] as [NSView] { v.translatesAutoresizingMaskIntoConstraints = false; c.addSubview(v) }
         NSLayoutConstraint.activate([
-            headline.topAnchor.constraint(equalTo: c.topAnchor, constant: 40), headline.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 28),
-            headline.trailingAnchor.constraint(equalTo: top.leadingAnchor, constant: -16),
-            top.centerYAnchor.constraint(equalTo: headline.centerYAnchor), top.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -28),
-            picker.widthAnchor.constraint(equalToConstant: 230),
-            subtitle.topAnchor.constraint(equalTo: headline.bottomAnchor, constant: 4), subtitle.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            subtitle.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -28),
-            bar.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 8), bar.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            bar.trailingAnchor.constraint(equalTo: subtitle.trailingAnchor),
+            top.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 14), top.centerXAnchor.constraint(equalTo: c.centerXAnchor), picker.widthAnchor.constraint(equalToConstant: 250),
+            bar.topAnchor.constraint(equalTo: top.bottomAnchor, constant: 12), bar.centerXAnchor.constraint(equalTo: c.centerXAnchor), bar.widthAnchor.constraint(equalToConstant: 350),
             scroll.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 8), scroll.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 12),
-            scroll.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -12), scroll.bottomAnchor.constraint(equalTo: footer.topAnchor, constant: -12),
-            footer.leadingAnchor.constraint(equalTo: headline.leadingAnchor), footer.trailingAnchor.constraint(equalTo: subtitle.trailingAnchor),
-            footer.bottomAnchor.constraint(equalTo: c.bottomAnchor, constant: -18),
+            scroll.trailingAnchor.constraint(equalTo: c.trailingAnchor, constant: -12), scroll.bottomAnchor.constraint(equalTo: foot.topAnchor, constant: -12),
+            empty.centerXAnchor.constraint(equalTo: c.centerXAnchor), empty.centerYAnchor.constraint(equalTo: scroll.centerYAnchor), empty.widthAnchor.constraint(equalToConstant: 420),
+            foot.centerXAnchor.constraint(equalTo: c.centerXAnchor), foot.bottomAnchor.constraint(equalTo: c.bottomAnchor, constant: -20),
         ])
     }
 
@@ -166,11 +159,17 @@ final class DiskWindow: NSObject, NSWindowDelegate, NSOutlineViewDataSource, NSO
     private func refresh() {
         let idle = timer == nil && !moving
         if idle {
-            headline.stringValue = root?.lastPathComponent ?? "Analyser un disque"
+            headline.stringValue = root?.lastPathComponent ?? "Disque dur"
             if let d = dups, !d.isEmpty { subtitle.stringValue = "\(chosen.count.formatted()) doublons cochés, \(octets(chosen.reduce(0) { $0 + $1.size })). Un exemplaire de chacun reste en place." }
             else if let r = report { subtitle.stringValue = "\(r.files.formatted()) fichiers, \(octets(r.total))" + (r.denied > 0 ? ", \(r.denied) dossiers illisibles" : "") }
-            else { subtitle.stringValue = root == nil ? "Branchez un disque ou choisissez un dossier." : "L’analyse ne modifie rien et reste sur ce Mac." }
+            else { subtitle.stringValue = root == nil ? "Aucun disque branché." : "Prêt à analyser." }
         }
+        // Une seule action principale : analyser, puis chercher les doublons, puis les mettre de côté.
+        let found = dups?.isEmpty == false
+        empty.isHidden = report != nil || !idle
+        advice.stringValue = root == nil ? "Branchez un disque externe, ou choisissez un dossier dans la liste ci-dessus." : "Épure vous montrera ce qu’il contient, ses plus gros dossiers et ses doublons. L’analyse ne modifie rien."
+        dupMain.isHidden = report == nil || found; dupButton.isHidden = !found; moveButton.isHidden = !found; undoButton.isHidden = report == nil && root == nil
+        dupMain.isEnabled = idle
         picker.isEnabled = idle; scanButton.isEnabled = idle && root != nil; dupButton.isEnabled = idle && report != nil
         moveButton.isEnabled = idle && !chosen.isEmpty; sortButton.isEnabled = idle && root != nil
         undoButton.isEnabled = idle && root != nil

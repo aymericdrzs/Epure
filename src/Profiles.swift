@@ -12,11 +12,87 @@ struct Profile: Codable, Equatable {
     static let office = ["pdf", "doc", "docx", "docm", "dot", "dotx", "pages", "odt", "rtf", "txt", "md", "xls", "xlsx", "xlsm", "xltx", "numbers", "csv", "tsv", "ods",
                          "ppt", "pptx", "pptm", "potx", "key", "odp", "eml", "msg", "ics", "vcf"]
 
+    /// Un disque entier, des études aux loisirs : numéroté pour garder l'ordre partout.
+    private static let complete: [Shelf] = [
+        Shelf(path: "01 École"),
+        Shelf(path: "01 École/Projets", words: ["workshop", "sujet", "rendu", "projet école"]),
+        Shelf(path: "01 École/Cours", words: ["cours", "leçon", "td", "tp", "polycopié", "exposé", "dissertation", "devoir", "fiche de révision", "corrigé"]),
+        Shelf(path: "01 École/Langues", words: ["anglais", "espagnol", "allemand", "italien", "english", "toeic", "toefl"]),
+        Shelf(path: "01 École/Bulletins", words: ["bulletin", "bulletins", "relevé de notes", "semestre", "trimestre"]),
+        Shelf(path: "01 École/Portes ouvertes", words: ["jpo", "portes ouvertes"]),
+        Shelf(path: "01 École/Années précédentes"),
+        Shelf(path: "02 Portfolio", words: ["portfolio", "portofolio", "book"]),
+        Shelf(path: "02 Portfolio/Projets"),
+        Shelf(path: "02 Portfolio/Scans", exts: Shelf.images + ["pdf"], words: ["scan", "scans", "numérisation", "numérisé"]),
+        Shelf(path: "02 Portfolio/Site internet", words: ["site internet", "site web", "website"]),
+        Shelf(path: "02 Portfolio/Réseaux sociaux", words: ["instagram", "insta", "linkedin", "behance", "qr code"]),
+        Shelf(path: "02 Portfolio/Versions finales", words: ["portfolio final"]),
+        Shelf(path: "03 Documents", exts: Shelf.texts),
+        Shelf(path: "03 Documents/Achats", words: ["achat", "commande", "reçu", "receipt", "garantie", "bon de livraison"]),
+        Shelf(path: "03 Documents/Attestations", words: ["justificatif", "justificatifs", "attestation", "certificat", "récépissé"]),
+        Shelf(path: "03 Documents/Billets et spectacles", words: ["ticket", "tickets", "concert", "spectacle", "festival"]),
+        Shelf(path: "03 Documents/Factures", words: ["facture", "factures", "invoice", "quittance", "devis"]),
+        Shelf(path: "03 Documents/Famille", words: ["livret de famille", "acte de naissance", "famille"]),
+        Shelf(path: "03 Documents/Identité", words: ["cni", "passeport", "carte d’identité", "permis"]),
+        Shelf(path: "03 Documents/Inscriptions", words: ["inscription", "parcoursup", "candidature école", "dossier d’inscription"]),
+        Shelf(path: "03 Documents/Logement", words: ["bail", "loyer", "état des lieux", "edf"]),
+        Shelf(path: "03 Documents/Santé et assurance", words: ["ordonnance", "mutuelle", "assurance", "médical", "vaccin"]),
+        Shelf(path: "03 Documents/Signatures", words: ["signature", "signatures"]),
+        Shelf(path: "03 Documents/Voyages", words: ["billet", "billets", "sncf", "ouigo", "e-ticket", "boarding", "réservation"]),
+        Shelf(path: "04 Photos", exts: ["cr2", "cr3", "nef", "arw", "dng", "raf", "orf", "rw2"]),
+        Shelf(path: "04 Photos/Cartes mémoire"),
+        Shelf(path: "04 Photos/Événements", words: ["mariage", "anniversaire", "soirée", "vacances"]),
+        Shelf(path: "04 Photos/Portraits", words: ["portrait", "portraits", "autoportrait", "photo d’identité", "trombinoscope"]),
+        Shelf(path: "04 Photos/Retouches", words: ["retouche", "retouches"]),
+        Shelf(path: "05 Bibliothèque"),
+        Shelf(path: "05 Bibliothèque/Banque d’images", words: ["adobestock", "shutterstock", "freepik", "istockphoto", "pexels"]),
+        Shelf(path: "05 Bibliothèque/Films", exts: Shelf.videos),
+        Shelf(path: "05 Bibliothèque/Fonds d’écran", exts: Shelf.images, words: ["wallpaper", "wallpapers", "fond d’écran", "wallhaven", "unsplash"], wallpaper: true),
+        Shelf(path: "05 Bibliothèque/Images", exts: Shelf.images),
+        Shelf(path: "05 Bibliothèque/Livres", exts: ["epub", "mobi", "azw3", "cbz", "cbr"]),
+        Shelf(path: "05 Bibliothèque/Logiciels", exts: ["dmg", "pkg", "mpkg", "iso", "exe", "msi", "apk", "xip"]),
+        Shelf(path: "05 Bibliothèque/Mockups", words: ["mockup", "mockups", "mock-up", "maquette"]),
+        Shelf(path: "05 Bibliothèque/Modules et extensions", words: ["plugin", "plugins", "plug-in", "preset", "presets", "lut", "luts"]),
+        Shelf(path: "05 Bibliothèque/Musique", exts: ["mp3", "flac", "m4a", "ogg", "opus", "aac", "wma"]),
+        Shelf(path: "05 Bibliothèque/Sons", exts: ["wav", "aif", "aiff", "mid", "midi"], words: []),
+        Shelf(path: "05 Bibliothèque/Textures", words: ["texture", "textures", "grunge"]),
+        Shelf(path: "05 Bibliothèque/Typographies", exts: Shelf.fonts),
+        Shelf(path: "05 Bibliothèque/Typographies/À décompresser", exts: ["zip", "rar", "7z"], words: ["font", "fonts", "police", "polices", "typeface", "typo"]),
+        Shelf(path: "06 Culture"),
+        Shelf(path: "06 Culture/Expositions", words: ["exposition", "expo", "musée", "vernissage"]),
+        Shelf(path: "06 Culture/Histoire de l’art", words: ["histoire de l’art", "art history", "mouvement artistique"]),
+        Shelf(path: "06 Culture/Moodboards", words: ["moodboard", "moodboards", "planche de tendance"]),
+        Shelf(path: "07 Loisirs"),
+        Shelf(path: "07 Loisirs/Sorties", words: ["randonnée", "sortie", "week-end"]),
+        Shelf(path: "07 Loisirs/Sport", words: ["sport", "voile", "ski", "football", "marathon", "licence sportive"]),
+        Shelf(path: "08 Memes", exts: Shelf.images + Shelf.videos, words: ["meme", "memes", "shitpost", "9gag", "imgflip", "ifunny", "knowyourmeme", "reddit", "redd", "tenor", "giphy"]),
+        Shelf(path: "09 Projets personnels", exts: ["psd", "psb", "ai", "eps", "indd", "idml", "aep", "prproj", "afdesign", "afphoto", "afpub", "af", "fig", "sketch", "xd", "toe", "tox", "drp", "sesx", "logicx", "als", "blend"]),
+        Shelf(path: "09 Projets personnels/Affiches et flyers", words: ["affiche", "affiches", "flyer", "flyers", "poster"]),
+        Shelf(path: "09 Projets personnels/Illustrations", words: ["illustration", "illustrations", "dessin", "tatouage"]),
+        Shelf(path: "09 Projets personnels/Logos", words: ["logo", "logos", "logotype"]),
+        Shelf(path: "09 Projets personnels/Vidéos", words: ["montage", "rush", "rushs", "motion design"]),
+        Shelf(path: "10 CV", words: ["cv", "curriculum", "curriculum vitae"]),
+        Shelf(path: "11 Stages et emploi", words: ["stage", "stages", "contrat de travail", "fiche de paie", "bulletin de paie"]),
+        Shelf(path: "11 Stages et emploi/Candidatures", words: ["lettre de motivation", "candidature", "entretien"]),
+        Shelf(path: "11 Stages et emploi/Conventions et rapports", words: ["convention de stage", "rapport de stage"]),
+    ]
+
     static let builtins: [Profile] = [
         Profile(id: "epure", name: "Épure", shelves: Shelf.defaults),
+        Profile(id: "etudes", name: "Études et création", kind: .mirror, shelves: complete),
         Profile(id: "bureau-mois", name: "Bureautique : année, mois", kind: .calendar, shelves: [Shelf(path: "", exts: office)], dates: .month),
         Profile(id: "bureau-semaine", name: "Bureautique : année, mois, semaine", kind: .calendar, shelves: [Shelf(path: "", exts: office)], dates: .week),
     ]
+    /// Une phrase pour choisir sans avoir à essayer.
+    var about: String {
+        switch (id, kind) {
+        case ("epure", _): return "Des dossiers par type et par sujet. Le reste va dans « Autres »."
+        case ("etudes", _): return "Un disque complet : école, portfolio, papiers, photos, ressources. Ce qui n’a pas sa place ne bouge pas."
+        case (_, .calendar): return "Vos documents de bureau, classés par date. Les autres fichiers ne bougent pas."
+        case (_, .mirror): return "L’arborescence de votre disque : tri par nom de projet, puis par type."
+        default: return "Votre propre façon de ranger."
+        }
+    }
     var builtin: Profile? { Profile.builtins.first { $0.id == id } }
 
     // MARK: Copie d'un disque

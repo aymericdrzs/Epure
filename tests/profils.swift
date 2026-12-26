@@ -36,7 +36,19 @@ func testProfiles(_ dir: String) {
     let made = Sorter.createTree(p, in: URL(fileURLWithPath: dir + "/Neuf"))
     check(made.1.isEmpty && fm.fileExists(atPath: dir + "/Neuf/01_ECOLE/01_PROJETS/01_AFFICHE THEATRE") && Sorter.createTree(p, in: URL(fileURLWithPath: dir + "/Neuf")).0 == 0, "dossiers vides créés (\(made.0)), une seule fois")
 
+    // Profil commun
+    let all = Profile.builtins.first { $0.id == "etudes" }!, names = all.shelves.map { $0.path }
+    check(Set(names.map { $0.lowercased() }).count == names.count && names.allSatisfy { Shelf.clean($0) == $0 } && names.allSatisfy { n in !n.contains("/") || names.contains((n as NSString).deletingLastPathComponent) }, "profil commun : \(names.count) dossiers, noms sûrs, chaque sous-dossier suit son parent")
+    let sample = ["Rapport de stage.pdf": "11 Stages et emploi/Conventions et rapports", "lettre de motivation.docx": "11 Stages et emploi/Candidatures", "cv_2026.pdf": "10 CV", "Bulletin semestre 1.pdf": "01 École/Bulletins", "bulletin de paie mars.pdf": "11 Stages et emploi",
+                  "Facture internet.pdf": "03 Documents/Factures", "e-ticket Lyon.pdf": "03 Documents/Voyages", "notes.txt": "03 Documents", "DSC1.nef": "04 Photos", "film.mkv": "05 Bibliothèque/Films", "a.otf": "05 Bibliothèque/Typographies",
+                  "super font.zip": "05 Bibliothèque/Typographies/À décompresser", "drole meme.jpg": "08 Memes", "chat.jpg": "05 Bibliothèque/Images", "logo asso.ai": "09 Projets personnels/Logos", "x.psd": "09 Projets personnels", "affiche tote bag mockup.psd": "09 Projets personnels/Affiches et flyers",
+                  "Affiche histoire de l'art.pdf": "06 Culture/Histoire de l’art", "données.zip": "reste"]
+    for f in sample.keys { put("Commun/" + f) }
+    let com = URL(fileURLWithPath: dir + "/Commun"), dest = Dictionary(uniqueKeysWithValues: Sorter.plan(try! Sorter.read(com, all), all).map { ($0.entry.name, $0.folder) })
+    for (n, f) in sample.sorted(by: { $0.key < $1.key }) { check((dest[n.precomposedStringWithCanonicalMapping] ?? "reste") == f, "profil commun : \(n) → \(dest[n.precomposedStringWithCanonicalMapping] ?? "reste")") }
+
     // Archives de bureau par date
+    let week = Profile.builtins.first { $0.id == "bureau-semaine" }!
     put("Bureau/Rapport.docx", date: "2025-02-03"); put("Bureau/Facture 2024-12-31.pdf", date: "2026-01-05"); put("Bureau/scan_20260301_1012.pdf", date: "2026-05-05"); put("Bureau/Bail 14.03.2023.pdf", date: "2026-05-05")
     put("Bureau/ref 20991231.xlsx", date: "2026-10-31"); put("Bureau/photo.jpg"); put("Bureau/2024/01 Janvier/a.pdf"); put("Bureau/Dossier client/a.pdf", date: "2025-06-10"); put("Bureau/Dossier client/b.docx", date: "2025-07-01")
     let desk = URL(fileURLWithPath: dir + "/Bureau"), before = (fm.enumerator(atPath: desk.path)!.allObjects as! [String]).sorted()
@@ -48,17 +60,17 @@ func testProfiles(_ dir: String) {
                                    "ref 20991231.xlsx": "2026/10 Octobre", "Dossier client": "2025/07 Juillet"], "bureautique, année et mois : \(dated("bureau-mois"))")
     check(dated("bureau-semaine")["Rapport.docx"] == "2025/02 Février/Du 03 au 09 (semaine 6)" && dated("bureau-semaine")["scan_20260301_1012.pdf"] == "2026/03 Mars/Le 01 (semaine 9)"
           && dated("bureau-semaine")["Facture 2024-12-31.pdf"] == "2024/12 Décembre/Du 30 au 31 (semaine 1)", "bureautique, semaines : \(dated("bureau-semaine"))")
-    var sub = Profile.builtins[1]; sub.shelves.append(Shelf(path: "Factures", words: ["facture"]))
+    var sub = Profile.builtins.first { $0.id == "bureau-mois" }!; sub.shelves.append(Shelf(path: "Factures", words: ["facture"]))
     check(Sorter.plan(try! Sorter.read(desk, sub), sub).first { $0.entry.name.hasPrefix("Facture") }?.folder.precomposedStringWithCanonicalMapping == "2024/12 Décembre/Factures", "sous-dossier dans la période")
-    let (j, e) = Sorter.run(Sorter.plan(try! Sorter.read(desk, Profile.builtins[2]), Profile.builtins[2]), to: desk) { _ in }
-    check(e.isEmpty && Sorter.plan(try! Sorter.read(desk, Profile.builtins[2]), Profile.builtins[2]).isEmpty, "un second rangement ne trouve plus rien")
+    let (j, e) = Sorter.run(Sorter.plan(try! Sorter.read(desk, week), week), to: desk) { _ in }
+    check(e.isEmpty && Sorter.plan(try! Sorter.read(desk, week), week).isEmpty, "un second rangement ne trouve plus rien")
     check(Sorter.undo(j).isEmpty && (fm.enumerator(atPath: desk.path)!.allObjects as! [String]).filter { !$0.hasSuffix(".DS_Store") }.sorted() == before, "annulation à l'identique")
 
     // Enregistrement
     let u = URL(fileURLWithPath: dir + "/r/profils.json"), s = ProfileStore(u)
     s.save(p); s.select(p.id, downloads: false); var mine = Profile.builtins[0]; mine.shelves.removeLast(); s.save(mine)
     let t = ProfileStore(u)
-    check(t.all.count == 4 && t.current(downloads: false) == p && t.current(downloads: true) == mine, "profils relus, un choix pour Téléchargements et un pour les disques")
+    check(t.all.count == Profile.builtins.count + 1 && t.current(downloads: false) == p && t.current(downloads: true) == mine, "profils relus, un choix pour Téléchargements et un pour les disques")
     t.save(Profile.builtins[0]); t.delete(p.id)
     check(t.all == Profile.builtins && t.current(downloads: false).id == "epure", "profil supprimé, profil d'origine rétabli")
     try! Data("abîmé".utf8).write(to: u); _ = ProfileStore(u)

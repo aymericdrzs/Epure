@@ -24,24 +24,8 @@ func installedApps() -> Installed {
     return i
 }
 
-/// Barre d'espace disque : occupé, sélectionné, libre.
-final class DiskBar: NSView {
-    var used: CGFloat = 0 { didSet { needsDisplay = true } }
-    var selected: CGFloat = 0 { didSet { needsDisplay = true } }
-    override var intrinsicContentSize: NSSize { NSSize(width: NSView.noIntrinsicMetric, height: 8) }
-    override func draw(_ dirtyRect: NSRect) {
-        NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).addClip()
-        NSColor.quaternaryLabelColor.setFill(); bounds.fill()
-        NSColor.secondaryLabelColor.setFill()
-        NSRect(x: 0, y: 0, width: bounds.width * used, height: bounds.height).fill()
-        NSColor.controlAccentColor.setFill()
-        let w = bounds.width * min(selected, used)
-        NSRect(x: bounds.width * used - w, y: 0, width: w, height: bounds.height).fill()
-    }
-}
-
 final class RowView: NSTableCellView {
-    let check = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    let check = Check(checkboxWithTitle: "", target: nil, action: nil)
     let icon = NSImageView()
     let title = NSTextField(labelWithString: "")
     let detail = NSTextField(labelWithString: "")
@@ -61,7 +45,7 @@ final class RowView: NSTableCellView {
         size.alignment = .right
         reveal.isBordered = false; reveal.contentTintColor = .tertiaryLabelColor
         reveal.toolTip = "Afficher dans le Finder"
-        icon.contentTintColor = .secondaryLabelColor
+        icon.contentTintColor = Theme.green
 
         let text = NSStackView(views: header ? [title] : [title, detail])
         text.orientation = .vertical; text.alignment = .leading; text.spacing = 1
@@ -106,25 +90,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     private var quitWhenDone = false
 
     private var window: NSWindow!
-    private let headline = NSTextField(labelWithString: "Épure")
-    private let subtitle = NSTextField(labelWithString: "")
-    private let bar = DiskBar()
-    private let outline = NSOutlineView()
-    private let scroll = NSScrollView()
-    private let progress = NSProgressIndicator()
-    private let selection = NSTextField(labelWithString: "Rien de coché")
-    private let safeButton = NSButton(title: "Cocher le sans risque", target: nil, action: nil)
-    private let rescanButton = NSButton(title: "Relancer", target: nil, action: nil)
-    private let deleteButton = NSButton(title: "Supprimer…", target: nil, action: nil)
+    private let headline = NSTextField(labelWithString: ""), subtitle = NSTextField(labelWithString: "")
+    private let bar = Bar()
+    private let outline = NSOutlineView(), scroll = NSScrollView()
+    private let selection = NSTextField(labelWithString: "")
+    private let safeButton = NSButton(title: "Cocher ce qui est sans risque", target: nil, action: nil)
     private let residueButton = NSButton(title: "Cocher les résidus", target: nil, action: nil)
-    private let intro = NSTextField(wrappingLabelWithString: "")
-    private let startButton = NSButton(title: "Lancer l’analyse", target: nil, action: nil)
-    private let sortHomeButton = NSButton(title: "Ranger Téléchargements", target: nil, action: nil)
-    private let diskHomeButton = NSButton(title: "Analyser un disque", target: nil, action: nil)
-    private let purgeHomeButton = NSButton(title: "Épurer Téléchargements", target: nil, action: nil)
-    private let appsHomeButton = NSButton(title: "Toutes les applications", target: nil, action: nil)
-    private let settingsButton = NSButton(title: "Ouvrir les réglages", target: nil, action: nil)
-    private var welcome: NSStackView!
+    private let deleteButton = PrimaryButton("Supprimer…")
+    private let homeButton = NSButton(title: "Accueil", target: nil, action: nil)
+    private let rescanButton = NSButton(title: "Relancer", target: nil, action: nil)
+
+    private let homeRing = Ring(), scanRing = Ring()
+    private let note = NSTextField(labelWithString: ""), scanNote = NSTextField(labelWithString: "")
+    private let startButton = PrimaryButton("Libérer de l’espace", big: true)
+    private let stopButton = NSButton(title: "Arrêter", target: nil, action: nil)
+    private let settingsButton = NSButton(title: "Autoriser…", target: nil, action: nil)
+    private var welcome: NSStackView!, scanning: NSStackView!, results: [NSView] = [], tip: Tip!
+
+    /// Un seul écran à la fois : accueil, analyse, résultats.
+    private enum Screen { case home, scan, results }
+    private var screen = Screen.home {
+        didSet {
+            welcome.isHidden = screen != .home; scanning.isHidden = screen != .scan; results.forEach { $0.isHidden = screen != .results }
+            window.makeFirstResponder(nil)
+        }
+    }
 
     // MARK: Cycle de vie. Fermer la fenêtre quitte réellement l'app.
 
@@ -157,12 +147,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     }
 
     func applicationDidFinishLaunching(_ n: Notification) {
-        buildMenu(); buildWindow()
+        buildMenu(); buildWindow(); updateSelection()
         NSApp.activate(ignoringOtherApps: true)
         showWelcome()
         if SorterWindow.automatic { runAutomatic() }
     }
-    func applicationDidBecomeActive(_ n: Notification) { if welcome?.isHidden == false { showWelcome() } }
+    func applicationDidBecomeActive(_ n: Notification) { if window != nil && screen == .home { showWelcome() } }
 
     // MARK: Construction
 
@@ -194,23 +184,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
     }
 
     private func buildWindow() {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 660),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 690),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
-        window.title = "Épure"; window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.minSize = NSSize(width: 620, height: 460)
-        window.center()
+        window.title = "Épure"; window.delegate = self
+        window.minSize = NSSize(width: 660, height: 660); window.center()
+        window.dress(headline, subtitle, side: 130)
 
-        headline.font = .systemFont(ofSize: 28, weight: .semibold)
-        subtitle.font = .systemFont(ofSize: 13); subtitle.textColor = .secondaryLabelColor
-        subtitle.lineBreakMode = .byTruncatingTail
-        subtitle.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-        progress.isIndeterminate = false; progress.minValue = 0; progress.maxValue = 1
-        progress.isHidden = true
+        // Accueil
+        let question = NSTextField(labelWithString: "Que voulez-vous faire ?"); question.font = .systemFont(ofSize: 24, weight: .semibold)
+        note.font = .systemFont(ofSize: 13); note.textColor = .secondaryLabelColor; note.alignment = .center
+        startButton.target = self; startButton.action = #selector(startScan); startButton.keyEquivalent = "\r"
+        startButton.setAccessibilityLabel("Libérer de l’espace : analyser ce Mac")
+        func card(_ symbol: String, _ name: String, _ about: String, _ a: Selector) -> CardButton {
+            let c = CardButton(symbol, name, about); c.target = self; c.action = a; c.widthAnchor.constraint(equalToConstant: 290).isActive = true; return c
+        }
+        let rows = [[card("tray.and.arrow.down", "Ranger Téléchargements", "Trier les fichiers dans des dossiers clairs", #selector(sortDownloads)),
+                     card("sparkles", "Épurer Téléchargements", "Retirer copies et installateurs inutiles", #selector(openPurge))],
+                    [card("square.grid.2x2", "Applications", "Voir leur taille et les désinstaller sans restes", #selector(openUnused)),
+                     card("externaldrive", "Disque dur", "Voir son contenu, ses doublons, et le ranger", #selector(openDisk))]]
+        let grid = NSStackView(views: rows.map { let r = NSStackView(views: $0); r.spacing = 12; return r }); grid.orientation = .vertical; grid.spacing = 12
+        settingsButton.target = self; settingsButton.action = #selector(openSettings); settingsButton.bezelStyle = .rounded
+        tip = Tip("Pour tout voir, corbeille et sauvegardes d’iPhone comprises, donnez à Épure l’accès complet au disque.", settingsButton)
+        tip.widthAnchor.constraint(equalToConstant: 592).isActive = true
+        welcome = NSStackView(views: [homeRing, question, note, startButton, grid, tip])
+        welcome.orientation = .vertical; welcome.alignment = .centerX; welcome.spacing = 18
+        welcome.setCustomSpacing(6, after: question); welcome.setCustomSpacing(16, after: note); welcome.setCustomSpacing(24, after: startButton)
 
+        // Analyse
+        scanNote.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular); scanNote.textColor = .secondaryLabelColor
+        let doing = NSTextField(labelWithString: "Analyse de votre Mac"); doing.font = .systemFont(ofSize: 24, weight: .semibold)
+        stopButton.target = self; stopButton.action = #selector(stopScan); stopButton.bezelStyle = .rounded; stopButton.controlSize = .large; stopButton.keyEquivalent = "\u{1b}"
+        scanRing.showsDot = false
+        scanning = NSStackView(views: [scanRing, doing, scanNote, stopButton])
+        scanning.orientation = .vertical; scanning.alignment = .centerX; scanning.spacing = 18; scanning.setCustomSpacing(6, after: doing)
+
+        // Résultats
         let column = NSTableColumn(identifier: .init("c")); outline.addTableColumn(column)
         outline.outlineTableColumn = column
         outline.headerView = nil; outline.style = .inset; outline.backgroundColor = .clear
@@ -219,69 +228,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         outline.dataSource = self; outline.delegate = self
         scroll.documentView = outline; scroll.hasVerticalScroller = true; scroll.drawsBackground = false
         scroll.setContentHuggingPriority(.init(1), for: .vertical)
-
-        for (b, s) in [(safeButton, #selector(selectSafe)), (residueButton, #selector(selectResidue)), (rescanButton, #selector(startScan)), (deleteButton, #selector(confirmDelete))] {
-            b.target = self; b.action = s; b.bezelStyle = .rounded; b.isEnabled = false
+        for (b, a) in [(safeButton, #selector(selectSafe)), (residueButton, #selector(selectResidue)), (deleteButton, #selector(confirmDelete))] as [(NSButton, Selector)] {
+            b.target = self; b.action = a; b.isEnabled = false
+            if b !== deleteButton { b.bezelStyle = .rounded }
         }
-        selection.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
-        selection.lineBreakMode = .byTruncatingTail
-        selection.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-        let footer = NSStackView(views: [selection, NSView(), rescanButton, safeButton, residueButton, deleteButton])
-
-        intro.font = .systemFont(ofSize: 14); intro.preferredMaxLayoutWidth = 460
-        startButton.target = self; startButton.action = #selector(startScan); startButton.keyEquivalent = "\r"
-        settingsButton.target = self; settingsButton.action = #selector(openSettings)
-        sortHomeButton.target = self; sortHomeButton.action = #selector(sortDownloads)
-        diskHomeButton.target = self; diskHomeButton.action = #selector(openDisk)
-        purgeHomeButton.target = self; purgeHomeButton.action = #selector(openPurge)
-        appsHomeButton.target = self; appsHomeButton.action = #selector(openUnused)
-        for b in [startButton, sortHomeButton, diskHomeButton, purgeHomeButton, appsHomeButton, settingsButton] { b.bezelStyle = .rounded; b.controlSize = .large }
-        welcome = NSStackView(views: [intro, NSStackView(views: [startButton, diskHomeButton]), NSStackView(views: [sortHomeButton, purgeHomeButton]), appsHomeButton, settingsButton])
-        welcome.orientation = .vertical; welcome.alignment = .leading; welcome.spacing = 22
-        welcome.isHidden = true
+        for (b, a, symbol) in [(homeButton, #selector(goHome), "chevron.left"), (rescanButton, #selector(startScan), "arrow.clockwise")] {
+            b.target = self; b.action = a; b.isBordered = false; b.contentTintColor = Theme.text; b.font = .systemFont(ofSize: 13, weight: .medium)
+            b.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil); b.imagePosition = .imageLeading
+        }
+        let foot = footer(selection, [safeButton, residueButton, deleteButton])
+        results = [headline, subtitle, bar, scroll, foot, homeButton, rescanButton]
 
         let content = window.contentView!
-        for v in [headline, subtitle, bar, progress, scroll, footer, welcome!] as [NSView] {
-            v.translatesAutoresizingMaskIntoConstraints = false; content.addSubview(v)
-        }
+        for v in [bar, scroll, foot, homeButton, rescanButton, welcome!, scanning!] as [NSView] { v.translatesAutoresizingMaskIntoConstraints = false; content.addSubview(v) }
         let m: CGFloat = 28
         NSLayoutConstraint.activate([
-            headline.topAnchor.constraint(equalTo: content.topAnchor, constant: 40),
-            headline.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: m),
-            subtitle.topAnchor.constraint(equalTo: headline.bottomAnchor, constant: 4),
-            subtitle.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            subtitle.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -m),
+            homeButton.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: m), homeButton.centerYAnchor.constraint(equalTo: headline.centerYAnchor),
+            rescanButton.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -m), rescanButton.centerYAnchor.constraint(equalTo: headline.centerYAnchor),
             bar.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 14),
-            bar.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            bar.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -m),
-            progress.centerXAnchor.constraint(equalTo: scroll.centerXAnchor),
-            progress.centerYAnchor.constraint(equalTo: scroll.centerYAnchor),
-            progress.widthAnchor.constraint(equalToConstant: 320),
+            bar.centerXAnchor.constraint(equalTo: content.centerXAnchor), bar.widthAnchor.constraint(equalTo: content.widthAnchor, multiplier: 0.6),
             scroll.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 14),
             scroll.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 12),
             scroll.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -12),
-            footer.topAnchor.constraint(equalTo: scroll.bottomAnchor, constant: 12),
-            footer.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
-            footer.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -m),
-            footer.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -18),
-            welcome.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 48),
-            welcome.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            foot.topAnchor.constraint(equalTo: scroll.bottomAnchor, constant: 12),
+            foot.centerXAnchor.constraint(equalTo: content.centerXAnchor), foot.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor, constant: -2 * m),
+            foot.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
+            welcome.centerXAnchor.constraint(equalTo: content.centerXAnchor), welcome.centerYAnchor.constraint(equalTo: content.centerYAnchor, constant: 6),
+            scanning.centerXAnchor.constraint(equalTo: content.centerXAnchor), scanning.centerYAnchor.constraint(equalTo: content.centerYAnchor),
         ])
+        screen = .home
         window.makeKeyAndOrderFront(nil)
-        refreshDisk()
     }
 
     private func showWelcome() {
-        let access = hasFullDiskAccess()
-        headline.stringValue = "Prêt à analyser"
-        intro.stringValue = "Épure mesure les caches, les journaux, les sauvegardes et les résidus d’applications désinstallées. Vous choisissez ensuite ce que vous supprimez."
-            + (access ? "" : "\n\nPour voir aussi la corbeille, les sauvegardes d’iPhone et les autres dossiers masqués par macOS, activez d’abord Épure dans « Accès complet au disque », puis rouvrez l’app.")
-        settingsButton.isHidden = access
-        welcome.isHidden = false
+        tip.isHidden = hasFullDiskAccess()
+        if note.stringValue.isEmpty { note.stringValue = "Rien n’est supprimé ni déplacé sans votre accord." }
+        refreshDisk(); screen = .home
     }
+    @objc private func goHome() { if !busy { note.stringValue = ""; showWelcome() } }
 
     @objc private func openSettings() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
+        let a = NSAlert(); a.messageText = "Donner l’accès complet au disque"
+        a.informativeText = "1. Dans la liste qui va s’ouvrir, retirez Épure avec « – » si elle y est déjà.\n2. Cliquez sur « + » et choisissez Épure dans Applications.\n3. Fermez Épure, puis rouvrez-la.\n\nÀ refaire après chaque mise à jour. Épure n’envoie rien : tout reste sur ce Mac."
+        a.addButton(withTitle: "Ouvrir les réglages"); a.addButton(withTitle: "Plus tard")
+        a.beginSheetModal(for: window) { r in
+            if r == .alertFirstButtonReturn { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!) }
+        }
     }
 
     // MARK: Rangement
@@ -306,8 +298,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
 
     private func runAutomatic() {
         sorter.sortDownloadsSilently { [weak self] n, errors in
-            guard let s = self, s.welcome.isHidden == false, n > 0 || !errors.isEmpty else { return }
-            s.subtitle.stringValue = "\(n) élément\(n > 1 ? "s" : "") rangé\(n > 1 ? "s" : "") dans Téléchargements" + (errors.isEmpty ? "" : ", \(errors.count) non déplacés")
+            guard let s = self, s.screen == .home, n > 0 || !errors.isEmpty else { return }
+            s.note.stringValue = "\(n) élément\(n > 1 ? "s" : "") rangé\(n > 1 ? "s" : "") dans Téléchargements" + (errors.isEmpty ? "" : ", \(errors.count) non déplacés")
         }
     }
 
@@ -315,16 +307,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
 
     @objc private func startScan() {
         guard !busy else { return }
-        busy = true
-        welcome.isHidden = true
+        busy = true; stopped = false
         sections = []; outline.reloadData(); updateSelection()
-        headline.stringValue = "Analyse en cours"
-        progress.doubleValue = 0; progress.isHidden = false
+        scanRing.set(0, "0 %", "analysé"); scanNote.stringValue = "Lecture seule, rien n’est modifié"
+        stopButton.isEnabled = true; screen = .scan
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             guard let s = self else { return }
-            let p = s.engine.progress.pointee
-            s.progress.doubleValue = min(0.99, Double(p.bytes) / Double(max(1, s.engine.used)))
-            s.subtitle.stringValue = "\(p.files.formatted()) fichiers, \(octets(p.bytes)) mesurés"
+            let p = s.engine.progress.pointee, v = min(0.99, Double(p.bytes) / Double(max(1, s.engine.used)))
+            s.scanRing.set(v, "\(Int(v * 100)) %", "analysé")
+            s.scanNote.stringValue = "\(p.files.formatted()) fichiers, \(octets(p.bytes)) mesurés"
         }
         let e = engine
         DispatchQueue.global(qos: .utility).async {
@@ -333,23 +324,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         }
     }
 
+    private var stopped = false
+    @objc private func stopScan() { stopped = true; stopButton.isEnabled = false; engine.progress.pointee.cancel = true }
+
     private func finishScan(_ r: ScanResult) {
         timer?.invalidate(); timer = nil; busy = false
-        progress.isHidden = true
+        if stopped { note.stringValue = "Analyse arrêtée. Rien n’a été modifié."; return showWelcome() }   // un résultat partiel tromperait
         sections = Category.allCases.compactMap { c in
             let i = r.items.filter { $0.category == c }
             return i.isEmpty ? nil : Section(c, i)
         }
         outline.reloadData()
         for s in sections where s.category != .info { outline.expandItem(s) }
-        updateHeadline(); updateSelection(); refreshDisk()
+        updateHeadline(); updateSelection(); refreshDisk(); screen = .results
+        outline.scrollRowToVisible(0)
     }
 
     private func updateHeadline() {
         let all = sections.flatMap { $0.items }
         let safe = all.filter { $0.safety == .safe }.reduce(0) { $0 + $1.size }
         let review = all.filter { $0.safety == .check }.reduce(0) { $0 + $1.size }
-        headline.stringValue = "\(octets(safe)) sans risque, \(octets(review)) à vérifier"
+        headline.stringValue = safe > 0 ? "\(octets(safe)) à libérer sans risque" : review > 0 ? "\(octets(review)) à vérifier" : "Votre Mac est déjà propre"
+        reviewNote = review > 0 && safe > 0 ? "Et \(octets(review)) à vérifier vous-même. " : ""
     }
 
     private func disk() -> (total: Int64, free: Int64) {
@@ -357,10 +353,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
         return (Int64(v?.volumeTotalCapacity ?? 1), Int64(v?.volumeAvailableCapacity ?? 0))
     }
 
+    private var reviewNote = ""
     private func refreshDisk() {
         let d = disk()
-        bar.used = CGFloat(d.total - d.free) / CGFloat(max(1, d.total))
-        subtitle.stringValue = "\(octets(UInt64(d.free))) libres sur \(octets(UInt64(d.total)))"
+        let used = Double(d.total - d.free) / Double(max(1, d.total)), total = octets(UInt64(d.total)), free = octets(UInt64(d.free))
+        bar.doubleValue = used
+        subtitle.stringValue = reviewNote + "\(free) libres sur \(total)."
+        homeRing.set(used, free, "libres sur \(total)")
     }
 
     // MARK: Sélection
@@ -369,10 +368,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
 
     private func updateSelection() {
         let c = chosen, sum = c.reduce(0) { $0 + $1.size }
-        selection.stringValue = c.isEmpty ? "Rien de coché" : "\(octets(sum)) sélectionnés"
-        bar.selected = CGFloat(sum) / CGFloat(max(1, disk().total))
+        selection.stringValue = c.isEmpty ? "Cochez ce que vous voulez supprimer" : "\(c.count) élément\(c.count > 1 ? "s" : "") coché\(c.count > 1 ? "s" : ""), \(octets(sum))"
+        selection.textColor = c.isEmpty ? .secondaryLabelColor : Theme.text
+        bar.selected = Double(sum) / Double(max(1, disk().total))
         deleteButton.isEnabled = !c.isEmpty && !busy
-        rescanButton.isEnabled = !busy
+        rescanButton.isEnabled = !busy; homeButton.isEnabled = !busy
         residueButton.isEnabled = !busy && sections.contains { $0.category == .leftovers && $0.items.contains { $0.bulk } }
         safeButton.isEnabled = !busy && sections.contains { $0.items.contains { $0.safety == .safe } }
     }
@@ -521,7 +521,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOu
             row.detail.stringValue = i.detail
             row.size.stringValue = octets(i.size)
             row.badge.stringValue = i.safety == .safe ? "Sans risque" : i.safety == .check ? "À vérifier" : ""
-            row.badge.textColor = i.safety == .safe ? .systemGreen : .systemOrange
+            row.badge.textColor = i.safety == .safe ? Theme.text : Theme.warn
             row.check.isHidden = i.safety == .info
             row.check.state = i.selected ? .on : .off
             row.check.setAccessibilityLabel(i.name)
