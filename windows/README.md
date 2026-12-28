@@ -2,15 +2,15 @@
 
 L'app s'ouvre et range déjà, mais elle n'a pas encore été essayée sur un vrai PC. Un [fichier d'essai](https://github.com/aymericdrzs/Epure/releases) est disponible, avec son [mode d'emploi](ESSAI.md).
 
-| Accueil | Rangement | Doublons |
-|---|---|---|
-| ![Accueil](../docs/windows/accueil-clair.png) | ![Rangement](../docs/windows/ranger-etudes-sombre.png) | ![Doublons](../docs/windows/doublons-clair.png) |
+| Accueil | Rangement | Doublons | Nettoyage |
+|---|---|---|---|
+| ![Accueil](../docs/windows/accueil-clair.png) | ![Rangement](../docs/windows/ranger-etudes-sombre.png) | ![Doublons](../docs/windows/doublons-clair.png) | ![Nettoyage](../docs/windows/nettoyer-clair.png) |
 
 | Étape | État |
 |---|---|
 | 1. Rangement, profils, doublons | fait, testé sur les machines Windows de GitHub |
 | 2. Interface : accueil, rangement, disque et doublons | fait, testée par clics sur GitHub |
-| 3. Nettoyage des caches et fichiers temporaires | à faire |
+| 3. Nettoyage : corbeille, caches et fichiers temporaires | fait, testé sur de faux fichiers |
 | 4. Désinstallation des logiciels et de leurs restes | à faire |
 | 5. Installateur | à faire |
 
@@ -29,6 +29,15 @@ dotnet publish windows/Epure.App -c Release -p:Essai=true -o essai   # le fichie
 À chaque envoi, GitHub range les images de tous les écrans dans la branche `rendus-windows`, et essaie le fichier unique depuis une fausse clé USB. Un nom `essai-windows-2` posé sur un envoi (`git tag`) publie ce fichier, seulement si tout passe.
 
 Google Drive, qui se présente comme un disque, n'est jamais proposé : y déplacer des fichiers changerait aussi le Drive en ligne.
+
+## Nettoyage
+
+`Cleaner.cs` ne regarde que des emplacements connus. Rien n’est coché d’avance, et chaque suppression passe par un contrôle séparé (`Allowed`).
+
+- Fichiers temporaires : seulement ceux qui n’ont pas changé depuis 7 jours
+- Un dossier de cache part en entier, ou reste en entier si l’app est ouverte
+- Mots de passe, cookies, historique, favoris et données hors ligne des sites (`CacheStorage`) : jamais touchés
+- Ce qui demande les droits administrateur est montré, avec un bouton vers les réglages de Windows
 
 ## Même rangement que sur Mac
 

@@ -58,6 +58,7 @@ public partial class MainWindow : Window
     public void GoHome() => Open(new HomePage(this, env));
     public void OpenSort(string folder) => Open(new SortPage(this, env, folder));
     public void OpenDisk() => Open(new DiskPage(this, env));
+    public void OpenClean() => Open(new CleanPage(this, env));
 
     /// <summary>Choisit un dossier à ranger, en refusant ceux dont Windows dépend.</summary>
     public async void PickAndSort()

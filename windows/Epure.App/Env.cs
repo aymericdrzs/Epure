@@ -19,6 +19,9 @@ public sealed class Env
     public required Func<List<Drive>> Drives { get; init; }
     public required Func<(long Total, long Free)> SystemDrive { get; init; }
     public required Action<string> Reveal { get; init; }
+    public required Cleaner Cleaner { get; init; }
+    /// <summary>Ouvre les réglages de stockage de Windows.</summary>
+    public required Action OpenStorage { get; init; }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
     private static extern void SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
@@ -53,6 +56,8 @@ public sealed class Env
                 .Select(d => new Drive(d.Name, $"{(d.VolumeLabel.Length > 0 ? d.VolumeLabel : "Disque")} ({d.Name.TrimEnd('\\')})", d.TotalSize - d.TotalFreeSpace))],
             SystemDrive = () => { var d = new DriveInfo(system); return (d.TotalSize, d.AvailableFreeSpace); },
             Reveal = p => Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{p}\""))?.Dispose(),
+            Cleaner = Cleaner.Real(),
+            OpenStorage = () => Process.Start(new ProcessStartInfo("ms-settings:storagesense") { UseShellExecute = true })?.Dispose(),
         };
     }
 

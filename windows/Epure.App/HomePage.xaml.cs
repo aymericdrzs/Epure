@@ -27,4 +27,5 @@ public partial class HomePage : UserControl
     private void OnDownloads(object sender, RoutedEventArgs e) => host.OpenSort(env.Downloads);
     private void OnFolder(object sender, RoutedEventArgs e) => host.PickAndSort();
     private void OnDisk(object sender, RoutedEventArgs e) => host.OpenDisk();
+    private void OnClean(object sender, RoutedEventArgs e) => host.OpenClean();
 }

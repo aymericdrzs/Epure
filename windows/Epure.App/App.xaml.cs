@@ -41,7 +41,7 @@ public partial class App : Application
         var where = e == null ? [] : new StackTrace(e, true).GetFrames()
             .Select(f => (Type: f.GetMethod()?.DeclaringType?.FullName ?? "", Line: f.GetFileLineNumber())).Where(f => f.Type.StartsWith("Epure.", StringComparison.Ordinal)).Take(4)
             .Select(f => f.Type["Epure.".Length..] + (f.Line > 0 ? $", ligne {f.Line}" : ""));
-        return "Épure a rencontré un problème et doit se fermer.\n\nAucun fichier n’a été supprimé. Si un rangement était en cours, rouvrez Épure : « Annuler le dernier rangement » remet tout en place.\n\n"
+        return "Épure a rencontré un problème et doit se fermer.\n\nÉpure ne retire que ce que vous avez coché. Si un rangement était en cours, rouvrez Épure : « Annuler le dernier rangement » remet tout en place.\n\n"
             + $"Pour signaler le problème, photographiez ce message :\n{e?.GetType().Name} : {e?.Message}\n{string.Join("\n", where)}\nÉpure {version}, {Environment.OSVersion.VersionString}";
     }
 

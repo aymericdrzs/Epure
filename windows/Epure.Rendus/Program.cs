@@ -113,6 +113,22 @@ internal static class Program
         using var f = File.Create(Path.Combine(output, $"{name}-{(app.Dark ? "sombre" : "clair")}.png")); e.Save(f);
     }
 
+    private sealed class FakeBin : IBin
+    {
+        public long Held = 1_500_000_000; public readonly List<string> Sent = [];
+        public (long Size, long Count) Measure() => (Held, Held > 0 ? 24 : 0);
+        public void Empty() => Held = 0;
+        public bool Send(string p) { Sent.Add(Path.GetFileName(p)); if (Directory.Exists(p)) Directory.Delete(p, true); else File.Delete(p); return true; }
+    }
+    private static List<Row> Lines() => [.. Named<ListBox>("List").Items.Cast<Row>()];
+    private static void Tick(string title)
+    {
+        var box = Seen<CheckBox>().FirstOrDefault(c => c.DataContext is Row { IsHeader: false } r && r.Title == title);
+        if (box == null) { Named<ListBox>("List").ScrollIntoView(Lines().Find(r => r.Title == title)); Wait(0.3); box = Seen<CheckBox>().FirstOrDefault(c => c.DataContext is Row { IsHeader: false } r && r.Title == title); }
+        if (box == null) { Check(false, $"case « {title} » introuvable"); return; }
+        ((IToggleProvider)new CheckBoxAutomationPeer(box).GetPattern(PatternInterface.Toggle)).Toggle(); Wait(0.2);
+    }
+
     // Décor
 
     internal static void Put(string dir, string rel, int size, byte value = 7, string? date = null)
@@ -133,11 +149,15 @@ internal static class Program
         Put(disk, "Vidéos/vacances.mp4", 48_000_000, 1); Put(disk, "a supprimer/vacances.mp4", 48_000_000, 1); Put(disk, "Projet court-métrage/montage.prproj", 90_000, 2); Put(disk, "Projet court-métrage/rush 01.mov", 36_000_000, 3); Put(disk, "vrac/rush 01.mov", 36_000_000, 3);
         Put(disk, "Fournée 1/100NCD80/DSC_0001.nef", 9_000_000, 4); Put(disk, "Fournée 2/100NCD80/DSC_0001.nef", 9_000_000, 4); Put(disk, "Musique/album/01.mp3", 7_000_000, 5); Put(disk, "copie/01.mp3", 7_000_000, 5); Put(disk, "Mots de passe.csv", 400, 6); Put(disk, "Documents/rapport.pdf", 1_800_000, 8);
 
+        var profile = Path.Combine(tmp, "Profil"); var bin = new FakeBin(); var opened = false; const string chrome = "Local/Google/Chrome/User Data/Default/";
+        Put(profile, chrome + "Cache/Cache_Data/f_1", 22_000_000); Put(profile, chrome + "Code Cache/js/1", 8_000_000); Put(profile, chrome + "Login Data", 400); Put(profile, "Roaming/discord/Cache/Cache_Data/1", 96_000_000); Put(profile, "Local/NVIDIA/DXCache/1.nvph", 64_000_000);
+        Put(profile, "Local/Temp/vieux.tmp", 28_000_000, 7, "2026-01-05"); File.SetCreationTime(Path.Combine(profile, "Local", "Temp", "vieux.tmp"), new DateTime(2026, 1, 5)); Put(profile, "Local/Temp/neuf.tmp", 3_000_000); Put(profile, "Local/CrashDumps/jeu.dmp", 12_000_000); Put(profile, "Windows/Temp/x.log", 40_000_000);
         string? revealed = null; string[] pick = [];
         var env = new Env
         {
             Downloads = downloads, JournalPath = Path.Combine(tmp, "données", "dernier-rangement.json"), Profiles = new ProfileStore(Path.Combine(tmp, "données", "profils.json")),
             Pick = (_, _) => pick, Drives = () => [new Drive(disk, "Mon disque (E:)", 200_000_000)], SystemDrive = () => (494L << 30, 117L << 30), Reveal = p => revealed = p,
+            Cleaner = new Cleaner(Path.Combine(profile, "Local"), Path.Combine(profile, "Roaming"), Path.Combine(profile, "Local", "Temp"), Path.Combine(profile, "Windows"), bin), OpenStorage = () => opened = true,
         };
         app.UseTheme(false); window = new MainWindow(env); window.Show(); Wait(0.6);
 
@@ -203,10 +223,24 @@ internal static class Program
         Click("Remettre les doublons"); Answer("Remettre les doublons à leur place ?", "Remettre en place"); Answer("Doublons remis en place", "OK"); Check(Tree(disk).SequenceEqual(full), "disque revenu à l'identique");
         Click("Ranger…"); Check(Until(() => Shows("Ranger Mon disque")), "ranger le disque analysé"); Click("Accueil");
 
+        // Nettoyage
+        Click("Nettoyer"); Check(Until(() => Shows("peuvent être libérés")) && Shows("Google Chrome") && Shows("Géré par Windows"), "éléments à nettoyer"); Photo("nettoyer");
+        app.UseTheme(true); Photo("nettoyer"); app.UseTheme(false);
+        Check(!Named<Button>("Go").IsEnabled && Lines().TrueForAll(r => r.State != true), "rien n'est coché d'avance");
+        Check(!Lines().Find(r => r.Title == "Fichiers temporaires de Windows")!.Checkable, "fichiers de Windows sans case à cocher");
+        Click("Réglages de stockage"); Check(opened, "réglages de stockage de Windows");
+        var dirty = Tree(profile); Tick("Google Chrome"); Tick("Fichiers temporaires"); Click("Nettoyer 5"); Until(() => SheetOpen); Photo("nettoyer-question"); Answer("Nettoyer", "Annuler"); Wait(0.3);
+        Check(Tree(profile).SequenceEqual(dirty), "« Annuler » ne retire rien");
+        Click("Nettoyer 5"); Answer("Nettoyer", "Définitivement"); Until(() => Shows("libérés") && SheetOpen); Photo("nettoyer-fini"); Answer("libérés", "OK");
+        Check(!Directory.Exists(Path.Combine(profile, "Local", "Google", "Chrome", "User Data", "Default", "Cache")) && File.Exists(Path.Combine(profile, "Local", "Google", "Chrome", "User Data", "Default", "Login Data")) && File.Exists(Path.Combine(profile, "Local", "Temp", "neuf.tmp")) && !File.Exists(Path.Combine(profile, "Local", "Temp", "vieux.tmp")), "cache retiré, mots de passe et fichier récent gardés");
+        Check(Until(() => Shows("peuvent être libérés") && !Shows("Google Chrome")), "liste relue"); Tick("Contenu de la corbeille"); Click("Nettoyer 1"); Until(() => SheetOpen); Photo("nettoyer-corbeille"); Answer("Vider la corbeille ?", "Vider"); Answer("libérés", "OK");
+        Check(bin.Held == 0 && bin.Sent.Count == 0, "corbeille vidée");
+        Until(() => Shows("discord")); Tick("discord"); Click("Nettoyer 9"); Answer("Nettoyer", "Corbeille"); Answer("retirés", "OK"); Check(bin.Sent.SequenceEqual(["Cache"]), "envoi à la corbeille"); Until(() => Shows("peuvent être libérés")); Click("Accueil");
+
         // Petite fenêtre, puis fermeture
         window.Width = window.MinWidth; window.Height = window.MinHeight; Wait(0.3); Photo("accueil-petit"); Click("Ranger Téléchargements"); Until(() => Shows("éléments à ranger")); Click("Modifier ce profil"); Photo("ranger-petit");
         // Portable 1366 × 768 agrandi à 125 % : il reste 1092 × 566
-        window.Fit(new Size(1092, 566)); Wait(0.3); Check(window.ActualHeight <= 566, $"la fenêtre tient sur un petit écran ({window.ActualHeight:0})"); Photo("ranger-ecran-bas"); Click("Terminer"); Click("Accueil"); Photo("accueil-ecran-bas");
+        window.Fit(new Size(1092, 566)); Wait(0.3); Check(window.ActualHeight < 567, $"la fenêtre tient sur un petit écran ({window.ActualHeight:0})"); Photo("ranger-ecran-bas"); Click("Terminer"); Click("Accueil"); Photo("accueil-ecran-bas");
         var closed = false; window.Closed += (_, _) => closed = true; window.Close(); Check(Until(() => closed, 5), "la fenêtre se ferme, rien ne reste en arrière-plan");
     }
 }
