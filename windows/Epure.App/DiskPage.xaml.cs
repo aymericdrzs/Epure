@@ -128,7 +128,7 @@ public partial class DiskPage : UserControl, IScreen
         if (report is { } r)
         {
             if (r.Sensitive.Count > 0) all.Add(new Section("Fichiers peut-être sensibles", "\uE7BA", "", r.Sensitive.ConvertAll(p => new Row { Title = Rel(p), Detail = "Mots de passe ou codes, d’après son nom", Path = p, Reveal = Show(p) })));
-            all.Add(new Section("Par type", "\uE80A", Say.Size(r.Total), r.Kinds.ConvertAll(k => new Row { Title = k.Name, Detail = Say.Count(k.Count, "fichier"), Size = Say.Size(k.Size) })));
+            all.Add(new Section("Par type", "\uE80A", Say.Size(r.Total), r.Kinds.ConvertAll(k => new Row { Title = k.Name, Detail = Say.Count(k.Count, "fichier"), Size = Say.Size(k.Size), Share = r.Total > 0 ? (double)k.Size / r.Total : 0, Leads = k == r.Kinds[0] })));
             all.Add(new Section("Dossiers principaux", "\uE8B7", "", r.Folders.ConvertAll(f => new Row { Title = Rel(f.Path), Size = Say.Size(f.Size), Path = f.Path, Reveal = Show(f.Path) }), copies is not { Count: > 0 }));
             all.Add(new Section("Plus gros fichiers", "\uE7C3", "", r.Biggest.ConvertAll(f => new Row { Title = Path.GetFileName(f.Path), Detail = Rel(Path.GetDirectoryName(f.Path)!), Size = Say.Size(f.Size), Path = f.Path, Reveal = Show(f.Path) }), false));
         }

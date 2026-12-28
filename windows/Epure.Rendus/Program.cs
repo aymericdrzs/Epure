@@ -218,7 +218,7 @@ internal static class Program
         // Disque
         Click("Disque dur"); Check(Until(() => Shows("Mon disque (E:)") && Shows("Prêt à analyser")), "disque proposé"); Photo("disque");
         app.UseTheme(true); Photo("disque"); app.UseTheme(false);
-        var full = Tree(disk); Click("Analyser"); Check(Until(() => Shows("Par type") && Shows("Fichiers peut-être sensibles")), "contenu du disque"); Photo("disque-contenu");
+        var full = Tree(disk); Click("Analyser"); Check(Until(() => Shows("Par type") && Shows("Fichiers peut-être sensibles")), "contenu du disque"); Photo("disque-contenu"); app.UseTheme(true); Photo("disque-contenu"); app.UseTheme(false);
         Click("Chercher les doublons"); Check(Until(() => Shows("3 doublons cochés")) && Shows("Identique à : Projet court-métrage › rush 01.mov"), "doublons trouvés, projet et Fournées épargnés"); Photo("doublons");
         app.UseTheme(true); Photo("doublons"); app.UseTheme(false);
         Click("Mettre 3 doublons de côté"); Until(() => SheetOpen); Photo("doublons-question"); Answer("Mettre 3 doublons de côté ?", "Mettre de côté"); Until(() => Shows("3 doublons mis de côté"));

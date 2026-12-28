@@ -25,6 +25,10 @@ public sealed class Row : INotifyPropertyChanged
     public string Detail { get; init; } = "";
     public string Size { get; init; } = "";
     public string Badge { get; init; } = "";
+    /// <summary>Part du total, de 0 à 1, montrée par une barre. Nulle : pas de barre.</summary>
+    public double? Share { get; init; }
+    /// <summary>La plus grande part, seule en vert.</summary>
+    public bool Leads { get; init; }
     public string Glyph { get; init; } = "";
     public string? Path { get; init; }
     public ICommand? Reveal { get; init; }
