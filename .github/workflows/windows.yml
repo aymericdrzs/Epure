@@ -35,7 +35,7 @@ jobs:
           name: images-interface
           path: rendus
 
-  # Le fichier unique remis pour les essais, lancé depuis une fausse clé USB au format exFAT.
+  # Le fichier unique, sans installation, lancé depuis une fausse clé USB au format exFAT.
   fichier-unique:
     runs-on: windows-latest
     timeout-minutes: 8
@@ -56,20 +56,20 @@ jobs:
         run: |
           "create vdisk file=""$env:RUNNER_TEMP\cle.vhd"" maximum=1500 type=expandable", "attach vdisk", "convert mbr", "create partition primary size=1300", "format fs=exfat label=CLE quick", "assign letter=U", "create partition primary", "format fs=ntfs label=""Google Drive"" quick", "assign letter=V" | diskpart
           if (-not (Test-Path U:\) -or -not (Test-Path V:\)) { Write-Output "::error title=Fichier unique::fausse clé USB impossible à créer"; exit 1 }
-          Copy-Item essai/Epure.exe U:\Epure-essai.exe
+          Copy-Item essai/Epure.exe U:\Epure-portable.exe
       - timeout-minutes: 4
-        run: dotnet run --project windows/Epure.Rendus -c Release --no-build -- essai U:\Epure-essai.exe rendus
+        run: dotnet run --project windows/Epure.Rendus -c Release --no-build -- essai U:\Epure-portable.exe rendus
       - if: always()
         uses: actions/upload-artifact@v6
         with:
           name: images-essai
           path: rendus
-      - run: ren essai\Epure.exe Epure-essai.exe
+      - run: ren essai\Epure.exe Epure-portable.exe
         shell: cmd
       - uses: actions/upload-artifact@v6
         with:
-          name: epure-essai
-          path: essai/Epure-essai.exe
+          name: epure-portable
+          path: essai/Epure-portable.exe
 
   # L'installateur : installé, mis à jour puis retiré pour de vrai.
   installateur:
@@ -93,10 +93,10 @@ jobs:
           name: epure-installation
           path: installateur/Epure-installation.exe
 
-  # Un nom « essai-windows-… » posé sur un envoi publie les deux fichiers, seulement si tout passe.
+  # Un nom « windows-0.9.0 » posé sur un envoi publie les deux fichiers, seulement si tout passe.
   publier:
     needs: [tests, interface, fichier-unique, installateur]
-    if: startsWith(github.ref, 'refs/tags/essai-windows-')
+    if: startsWith(github.ref, 'refs/tags/windows-')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -105,16 +105,17 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
         with:
-          name: epure-essai
+          name: epure-portable
       - uses: actions/download-artifact@v7
         with:
           name: epure-installation
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum Epure-installation.exe Epure-essai.exe > SHA256.txt
+          grep -q "<Version>${GITHUB_REF_NAME#windows-}</Version>" windows/Epure.App/Epure.App.csproj || { echo "::error title=Publier::le nom ne correspond pas à la version de l'app"; exit 1; }
+          sha256sum Epure-installation.exe Epure-portable.exe > SHA256.txt
           git archive --format=zip --prefix=Epure/ -o Epure-code-source.zip HEAD
-          gh release create "$GITHUB_REF_NAME" Epure-installation.exe Epure-essai.exe Epure-code-source.zip SHA256.txt --verify-tag --prerelease --title "Épure pour Windows, essai ${GITHUB_REF_NAME##*-}" --notes-file windows/ESSAI.md
+          gh release create "$GITHUB_REF_NAME" Epure-installation.exe Epure-portable.exe Epure-code-source.zip SHA256.txt --verify-tag --latest --title "Épure ${GITHUB_REF_NAME#windows-} pour Windows" --notes-file windows/NOTICE.md
 
   # Range les images dans la branche « rendus-windows », visibles sans compte.
   images:

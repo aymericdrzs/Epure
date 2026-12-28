@@ -16,8 +16,8 @@ Application gratuite pour **macOS** et **Windows** qui range vos fichiers, montr
 | | macOS | Windows |
 |---|---|---|
 | **Il faut** | macOS 13 ou plus récent, Apple Silicon ou Intel | Windows 10 (1809) ou 11, 64 bits |
-| **Télécharger** | [Epure.dmg](https://github.com/aymericdrzs/Epure/raw/main/dist/Epure.dmg) | [`Epure-installation.exe`](https://github.com/aymericdrzs/Epure/releases), dans la version la plus récente |
-| **État** | version 1.0 | version d'essai |
+| **Télécharger** | [Epure.dmg](https://github.com/aymericdrzs/Epure/raw/main/dist/Epure.dmg) | [Epure-installation.exe](https://github.com/aymericdrzs/Epure/releases/latest/download/Epure-installation.exe) |
+| **Version** | version 1.0 | version 0.9 |
 | **Guide complet** | [Épure pour macOS](docs/macos.md) | [Épure pour Windows](windows/README.md) |
 
 ### macOS
@@ -32,7 +32,7 @@ Avec `Epure.dmg`, glissez Épure dans Applications. macOS bloque la première ou
 
 ### Windows
 
-Ouvrez `Epure-installation.exe`, puis Épure depuis le menu Démarrer. Aucun mot de passe administrateur n'est demandé, et un nouvel installateur met l'app à jour en gardant vos profils. Pour essayer sans installer, prenez `Epure-essai.exe`.
+Ouvrez `Epure-installation.exe`, puis Épure depuis le menu Démarrer. Aucun mot de passe administrateur n'est demandé, et un nouvel installateur met l'app à jour en gardant vos profils. Pour essayer sans installer, prenez [Epure-portable.exe](https://github.com/aymericdrzs/Epure/releases/latest/download/Epure-portable.exe).
 
 Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
 

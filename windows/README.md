@@ -2,7 +2,7 @@
 
 [Accueil du projet](../README.md) · [Version macOS](../docs/macos.md)
 
-Version d'essai pour Windows 10 (1809) et 11, 64 bits. À télécharger dans les [versions publiées](https://github.com/aymericdrzs/Epure/releases) : `Epure-installation.exe` l'installe, `Epure-essai.exe` s'ouvre sans installation. Le [mode d'emploi](ESSAI.md) explique comment l'essayer sans risque et comment la retirer.
+Version 0.9, pour Windows 10 (1809) et 11, 64 bits. À télécharger dans la [dernière version](https://github.com/aymericdrzs/Epure/releases/latest) : `Epure-installation.exe` l'installe, `Epure-portable.exe` s'ouvre sans installation. Le [mode d'emploi](NOTICE.md) explique comment bien commencer et comment la retirer.
 
 | Accueil | Rangement | Disque dur |
 |---|---|---|
@@ -50,7 +50,7 @@ dotnet publish windows/Epure.App -c Release -p:Essai=true -o essai   # le fichie
 windows\installateur\construire.ps1                                   # Epure-installation.exe, avec Inno Setup 6
 ```
 
-À chaque envoi, GitHub range les images de tous les écrans dans la branche `rendus-windows`, et essaie le fichier unique depuis une fausse clé USB. Un nom `essai-windows-5` posé sur un envoi (`git tag`) publie l’installateur, le fichier unique, le code source et les empreintes, seulement si tout passe.
+À chaque envoi, GitHub range les images de tous les écrans dans la branche `rendus-windows`, et essaie le fichier unique depuis une fausse clé USB. Un nom `windows-0.9.1`, égal à la version de l’app, posé sur un envoi (`git tag`) publie l’installateur, le fichier unique, le code source et les empreintes, seulement si tout passe.
 
 ## Même rangement que sur Mac
 

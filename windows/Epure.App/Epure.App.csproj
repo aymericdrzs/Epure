@@ -7,7 +7,7 @@
     <Product>Épure</Product>
     <Company>aymericdrzs</Company>
     <Description>Épure : ranger, nettoyer, désinstaller. Code source : https://github.com/aymericdrzs/Epure</Description>
-    <Version>0.5.0</Version>
+    <Version>0.9.0</Version>
     <ApplicationIcon>Epure.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NeutralLanguage>fr</NeutralLanguage>
