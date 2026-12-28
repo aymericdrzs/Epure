@@ -87,14 +87,14 @@ internal static class Essai
         Check(idle < 1, $"au repos : {idle:0.0} % d'un processeur");
         Sort(downloads); Photo("essai-ranger"); Undo(downloads);
 
-        Click("Accueil"); Click("Disque dur. Voir son contenu, ses doublons, et le ranger"); Choose("Disque ou dossier", "CLE (U:)"); Check(Shows("CLE (U:)"), "la clé exFAT est proposée"); Click("Analyser"); Check(Shows("Par type"), "contenu de la clé");
+        Click("Accueil"); Click("Disque dur. Contenu, doublons et rangement"); Choose("Disque ou dossier", "CLE (U:)"); Check(Shows("CLE (U:)"), "la clé exFAT est proposée"); Click("Analyser"); Check(Shows("Par type"), "contenu de la clé");
         var full = Tree(key); Click("Chercher les doublons"); Click("Mettre 1 doublon de côté"); Click("Mettre de côté"); Check(Shows("1 doublon mis de côté"), "doublon mis de côté");
         Check(File.Exists(Path.Combine(key, "_À vérifier", "Doublons", "a supprimer", "vacances.mp4")), "déplacé sur la clé"); Click("OK"); Photo("essai-disque");
         Click("Remettre les doublons"); Click("Remettre en place"); Check(Shows("Doublons remis en place"), "doublon remis"); Click("OK"); Check(Tree(key).SequenceEqual(full), "clé revenue à l'identique"); Close();
 
         // Depuis Téléchargements, comme après un téléchargement : l'app ne doit pas se ranger elle-même
         var here = Path.Combine(downloads, Path.GetFileName(exe)); File.Copy(exe, here, true); var second = Launch(here);
-        Sort(downloads); Check(File.Exists(here), "l'app reste à sa place"); Undo(downloads); Click("Accueil"); Click("Disque dur. Voir son contenu, ses doublons, et le ranger"); Choose("Disque ou dossier", "CLE (U:)"); Check(Shows("Prêt à analyser"), "et continue de marcher"); Close();
+        Sort(downloads); Check(File.Exists(here), "l'app reste à sa place"); Undo(downloads); Click("Accueil"); Click("Disque dur. Contenu, doublons et rangement"); Choose("Disque ou dossier", "CLE (U:)"); Check(Shows("Prêt à analyser"), "et continue de marcher"); Close();
 
         // Erreur imprévue : son dossier de réglages est impossible à créer
         var data = Path.GetDirectoryName(ProfileStore.DefaultPath)!; if (Directory.Exists(data)) Directory.Delete(data, true);

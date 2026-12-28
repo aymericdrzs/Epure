@@ -19,6 +19,8 @@ public sealed class Row : INotifyPropertyChanged
 
     public bool IsHeader { get; init; }
     public bool Checkable { get; init; }
+    /// <summary>Faux si aucune ligne de la liste ne se coche : la colonne des cases disparaît.</summary>
+    public bool Slot { get; internal set; } = true;
     public string Title { get; init; } = "";
     public string Detail { get; init; } = "";
     public string Size { get; init; } = "";
@@ -88,8 +90,8 @@ public sealed class RowList : ObservableCollection<Row>
 
     public void Fill(IEnumerable<Section> sections)
     {
-        Clear();
-        foreach (var s in sections) { s.List = this; Add(s.Header); if (s.Open) foreach (var i in s.Items) Add(i); }
+        Clear(); var all = sections.ToList(); var slot = all.Exists(s => s.Header.Checkable);
+        foreach (var s in all) { s.List = this; s.Header.Slot = slot; s.Items.ForEach(i => i.Slot = slot); Add(s.Header); if (s.Open) foreach (var i in s.Items) Add(i); }
     }
 
     internal void Flip(Section s)

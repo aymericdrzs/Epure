@@ -16,6 +16,4 @@
     <SolidColorBrush x:Key="FieldEdge" Color="#C6CECA"/>
     <SolidColorBrush x:Key="ButtonFill" Color="#ECEFED"/>
     <SolidColorBrush x:Key="ButtonHover" Color="#DFE4E1"/>
-    <Color x:Key="VeilColor">#BFDDF7EA</Color>
-    <Color x:Key="VeilEndColor">#00DDF7EA</Color>
 </ResourceDictionary>

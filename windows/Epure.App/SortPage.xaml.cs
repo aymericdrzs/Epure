@@ -121,7 +121,7 @@ public partial class SortPage : UserControl, IScreen
             var path = profile.Shelves[i].Path; var parts = path.Split('/'); var parent = string.Join("/", parts[..^1]);
             // Un sous-dossier s'affiche en retrait s'il suit son parent, sinon avec son chemin complet.
             var near = parts.Length > 1 && i > 0 && (profile.Shelves[i - 1].Path == parent || profile.Shelves[i - 1].Path.StartsWith(parent + "/", StringComparison.Ordinal));
-            lines.Add(path.Length == 0 ? new Line("Dossier de la période", default) : near ? new Line(parts[^1], new Thickness((parts.Length - 1) * 18, 0, 0, 0)) : new Line(Say.Path(path), default));
+            lines.Add(path.Length == 0 ? new Line("Dossier de la période", default) : near ? new Line(parts[^1], new Thickness((parts.Length - 1) * 16, 0, 0, 0)) : new Line(Say.Path(path), default));
         }
         Tree.ItemsSource = lines; Tree.SelectedIndex = Math.Min(select, lines.Count - 1);
         if (Tree.SelectedItem != null) Tree.ScrollIntoView(Tree.SelectedItem);
@@ -175,7 +175,7 @@ public partial class SortPage : UserControl, IScreen
         Editor.Visibility = open ? Visibility.Visible : Visibility.Collapsed; Edit.Content = open ? "Terminer" : "Modifier ce profil";
         // Fenêtre basse : les réglages défilent, la liste des dossiers reste visible.
         EditorRow.Height = open ? new GridLength(3, GridUnitType.Star) : GridLength.Auto; EditorRow.MaxHeight = open ? 300 : double.PositiveInfinity;
-        About.Visibility = open ? Visibility.Collapsed : Visibility.Visible;            // laisse la place aux dossiers
+        About.Visibility = Make.Visibility = open ? Visibility.Collapsed : Visibility.Visible;            // laisse la place aux dossiers
         UpdateLayout(); if (Tree.SelectedItem != null) Tree.ScrollIntoView(Tree.SelectedItem);
     }
 

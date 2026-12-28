@@ -1,45 +1,47 @@
 <UserControl x:Class="Epure.Ui.SortPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="22,16,14,20">
+    <Grid Margin="24,16,16,20">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Button x:Name="Back" Style="{StaticResource Link}" HorizontalAlignment="Left" VerticalAlignment="Top" Click="OnHome" AutomationProperties.Name="Accueil">
-            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE76B;" FontFamily="{StaticResource Symbols}" FontSize="10" VerticalAlignment="Center" Margin="0,1,6,0"/><TextBlock Text="Accueil"/></StackPanel>
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE76B;" FontFamily="{StaticResource Symbols}" FontSize="10" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="Accueil"/></StackPanel>
         </Button>
-        <StackPanel Margin="110,0">
+        <StackPanel Margin="112,0">
             <TextBlock x:Name="Headline" Style="{StaticResource PageTitle}"/>
-            <TextBlock x:Name="Note" Style="{StaticResource PageNote}" Margin="0,4,0,18"/>
+            <TextBlock x:Name="Note" Style="{StaticResource PageNote}" Margin="0,4,0,16"/>
         </StackPanel>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="310"/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <Grid Margin="0,0,18,0">
+            <Grid Margin="0,0,16,0">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition MinHeight="90"/><RowDefinition Height="Auto"/><RowDefinition x:Name="EditorRow" Height="Auto"/></Grid.RowDefinitions>
                 <TextBlock Text="Comment ranger" Style="{StaticResource ColumnTitle}"/>
                 <ComboBox x:Name="Profiles" Grid.Row="1" SelectionChanged="OnProfile" AutomationProperties.Name="Profil de rangement"/>
-                <TextBlock x:Name="About" Grid.Row="2" Style="{StaticResource PageNote}" FontSize="12" Margin="0,8,0,10"/>
+                <TextBlock x:Name="About" Grid.Row="2" Style="{StaticResource PageNote}" FontSize="12" TextAlignment="Left" HorizontalAlignment="Left" Margin="0,8,0,8"/>
                 <ListBox x:Name="Tree" Grid.Row="3" MinHeight="90" Margin="0,4,0,0" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource TreeLine}" SelectionChanged="OnShelf" AutomationProperties.Name="Dossiers du profil">
                     <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Text}" Margin="{Binding Indent}" TextTrimming="CharacterEllipsis"/></DataTemplate></ListBox.ItemTemplate>
                 </ListBox>
-                <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,8,0,0">
                     <Button x:Name="Edit" Content="Modifier ce profil" Style="{StaticResource Small}" Click="OnEdit"/>
                     <Button x:Name="Make" Content="Créer les dossiers…" Style="{StaticResource Small}" Click="OnMake" ToolTip="Crée d’avance tous les dossiers de ce profil, vides. Pratique pour un disque neuf."/>
                 </StackPanel>
                 <!-- N'apparaît que si on le demande -->
                 <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto" Focusable="False">
                 <StackPanel x:Name="Editor" Visibility="Collapsed">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Profil" Width="52" FontSize="12" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
                         <Button Content="Dupliquer…" Style="{StaticResource Small}" Click="OnDuplicate"/><Button x:Name="Rename" Content="Renommer…" Style="{StaticResource Small}" Click="OnRename"/>
                         <Button x:Name="Delete" Content="Supprimer…" Style="{StaticResource Small}" Click="OnDelete"/><Button x:Name="Reset" Content="Rétablir…" Style="{StaticResource Small}" Click="OnReset"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Dossier" Width="52" FontSize="12" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
                         <Button Content="Ajouter" Style="{StaticResource Small}" Click="OnAdd"/><Button Content="Sous-dossier" Style="{StaticResource Small}" Click="OnAddSub"/><Button Content="Retirer" Style="{StaticResource Small}" Click="OnRemove"/>
                     </StackPanel>
-                    <TextBlock Text="Nom du dossier" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,4,0,2"/>
+                    <TextBlock Text="Nom du dossier" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,12,0,4"/>
                     <TextBox x:Name="FolderName" Tag="Ex. Images/Affiches" LostKeyboardFocus="OnEdited" KeyDown="OnFieldKey" AutomationProperties.Name="Nom du dossier"/>
-                    <TextBlock Text="Types de fichiers" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,6,0,2"/>
+                    <TextBlock Text="Types de fichiers" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,8,0,4"/>
                     <TextBox x:Name="Types" Tag="Ex. jpg, png" LostKeyboardFocus="OnEdited" KeyDown="OnFieldKey" AutomationProperties.Name="Types de fichiers"/>
-                    <TextBlock Text="Mots-clés dans le nom ou le site d’origine" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,6,0,2"/>
+                    <TextBlock Text="Mots-clés dans le nom ou le site d’origine" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,8,0,4"/>
                     <TextBox x:Name="Words" Tag="Ex. affiche, poster" LostKeyboardFocus="OnEdited" KeyDown="OnFieldKey" AutomationProperties.Name="Mots-clés"/>
-                    <CheckBox x:Name="Wall" Content="Grandes images au format écran" Margin="0,8,0,0" HorizontalAlignment="Center" Click="OnWall"/>
+                    <CheckBox x:Name="Wall" Content="Grandes images au format écran" Margin="0,8,0,0" Click="OnWall"/>
                 </StackPanel>
                 </ScrollViewer>
             </Grid>
@@ -51,10 +53,10 @@
             </Grid>
         </Grid>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
             <Button x:Name="Undo" Content="Annuler le dernier rangement" Click="OnUndo"/>
             <Button x:Name="Target" Click="OnTarget" ToolTip="Choisir un autre dossier ou disque d’arrivée"/>
-            <ComboBox x:Name="Dates" Width="140" Margin="5,0" SelectionChanged="OnDates" AutomationProperties.Name="Sous-dossiers par date"/>
+            <ComboBox x:Name="Dates" Width="140" Margin="4,0" SelectionChanged="OnDates" AutomationProperties.Name="Sous-dossiers par date"/>
             <Button x:Name="Go" Style="{StaticResource Primary}" Click="OnSort"/>
         </StackPanel>
     </Grid>

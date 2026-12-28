@@ -7,10 +7,11 @@ namespace Epure.Ui;
 /// <summary>Caches, fichiers temporaires et corbeille. L'ouverture de l'écran ne fait que lire.</summary>
 public partial class CleanPage : UserControl, IScreen
 {
+    private static readonly (string, string) Waste = ("À jeter", "\uE74D");
     private static readonly Dictionary<CleanKind, (string Title, string Glyph)> Kinds = new()
     {
-        [CleanKind.Bin] = ("Corbeille", "\uE74D"), [CleanKind.Temp] = ("Fichiers temporaires", "\uE823"), [CleanKind.Browsers] = ("Navigateurs", "\uE774"), [CleanKind.Apps] = ("Applications", "\uE71D"),
-        [CleanKind.Graphics] = ("Carte graphique", "\uE7F4"), [CleanKind.Reports] = ("Rapports d’erreur", "\uE7BA"), [CleanKind.System] = ("Géré par Windows", "\uE72E"),
+        [CleanKind.Bin] = Waste, [CleanKind.Temp] = Waste, [CleanKind.Browsers] = ("Navigateurs", "\uE774"), [CleanKind.Apps] = ("Applications", "\uE71D"),
+        [CleanKind.Graphics] = ("Carte graphique", "\uE7F4"), [CleanKind.Reports] = Waste, [CleanKind.System] = ("Géré par Windows", "\uE72E"),
     };
 
     private readonly MainWindow host;
@@ -40,7 +41,7 @@ public partial class CleanPage : UserControl, IScreen
         catch (OperationCanceledException) { return; }
         reading = false;
         if (stop.IsCancellationRequested) return;
-        rows.Fill(found.GroupBy(j => j.Kind).Select(g => new Section(Kinds[g.Key].Title, Kinds[g.Key].Glyph, Say.Size(g.Sum(j => j.Size)), [.. g.Select(Line)])));
+        rows.Fill(found.GroupBy(j => Kinds[j.Kind]).Select(g => new Section(g.Key.Title, g.Key.Glyph, Say.Size(g.Sum(j => j.Size)), [.. g.Select(Line)])));
         Refresh();
     }
 

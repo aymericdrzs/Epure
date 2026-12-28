@@ -2,23 +2,17 @@
         Title="Épure" Width="920" Height="740" MinWidth="820" MinHeight="660" WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
         Background="{DynamicResource Background}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
     <Grid x:Name="Root" Background="{DynamicResource Background}">
-        <!-- Voile menthe qui se fond dans le haut de la fenêtre -->
-        <Border Height="170" VerticalAlignment="Top" IsHitTestVisible="False">
-            <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Offset="0" Color="{DynamicResource VeilColor}"/><GradientStop Offset="1" Color="{DynamicResource VeilEndColor}"/>
-            </LinearGradientBrush></Border.Background>
-        </Border>
         <ContentControl x:Name="Page" Focusable="False"/>
 
         <!-- Question posée par-dessus la page -->
         <Grid x:Name="Sheet" Visibility="Collapsed" Background="#73000000" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
-            <Border Background="{DynamicResource Background}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="14" Padding="28,24" Width="440" MaxHeight="540" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Background="{DynamicResource Background}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="16" Padding="24" Width="440" MaxHeight="540" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <TextBlock x:Name="SheetTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"/>
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10,0,0" Focusable="False"><TextBlock x:Name="SheetText" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Muted}"/></ScrollViewer>
+                    <TextBlock x:Name="SheetTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0" Focusable="False"><TextBlock x:Name="SheetText" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Muted}"/></ScrollViewer>
                     <TextBox x:Name="SheetField" Grid.Row="2" Margin="0,12,0,0" AutomationProperties.Name="Nom du profil"/>
-                    <StackPanel x:Name="SheetButtons" Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0"/>
+                    <StackPanel x:Name="SheetButtons" Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0"/>
                 </Grid>
             </Border>
         </Grid>

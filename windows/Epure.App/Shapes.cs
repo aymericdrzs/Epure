@@ -1,16 +1,8 @@
-using System.Globalization;
 using System.Windows;
-using System.Windows.Data;
 using System.Windows.Media;
 
 namespace Epure.Ui;
 
-/// <summary>Coins entièrement arrondis, quelle que soit la hauteur du bouton.</summary>
-public sealed class Pill : IValueConverter
-{
-    public object Convert(object value, Type type, object parameter, CultureInfo culture) => new CornerRadius(value is double h && h > 0 ? h / 2 : 0);
-    public object ConvertBack(object value, Type type, object parameter, CultureInfo culture) => throw new NotSupportedException();
-}
 
 public abstract class Gauge : FrameworkElement
 {
@@ -29,7 +21,7 @@ public sealed class Ring : Gauge
 {
     protected override void OnRender(DrawingContext d)
     {
-        const double w = 15; double r = Math.Min(ActualWidth, ActualHeight) / 2 - w / 2 - 1; var c = new Point(ActualWidth / 2, ActualHeight / 2);
+        double size = Math.Min(ActualWidth, ActualHeight), w = size * 0.08, r = size / 2 - w / 2 - 1; var c = new Point(ActualWidth / 2, ActualHeight / 2);
         if (r <= 0) return;
         d.DrawEllipse(null, new Pen(Track, w), c, r, r);
         if (Value < 0.005) return;
