@@ -11,6 +11,7 @@
                 <ComboBox x:Name="Picker" Width="270" SelectionChanged="OnPick" AutomationProperties.Name="Disque ou dossier"/>
                 <Button x:Name="Analyse" Content="Analyser" Style="{StaticResource Primary}" Margin="8,0,0,0" Click="OnAnalyse"/>
                 <Button x:Name="Stop" Content="Arrêter" Margin="8,0,0,0" Click="OnStop" Visibility="Collapsed"/>
+                <CheckBox x:Name="Shares" Content="Proportions" Margin="16,0,0,0" Click="OnShares" ToolTip="Montre la part de chaque type de fichier"/>
             </StackPanel>
             <ui:Bar x:Name="Meter" Height="8" Width="360" Margin="0,16,0,0" Fill="{DynamicResource Green}" Track="{DynamicResource Track}" Visibility="Hidden"/>
         </StackPanel>

@@ -14,6 +14,7 @@ public sealed class Env
     public required string Downloads { get; init; }
     public required string JournalPath { get; init; }
     public required ProfileStore Profiles { get; init; }
+    public required Settings Settings { get; init; }
     /// <summary>Demande un ou plusieurs dossiers ; vide si on annule.</summary>
     public required Func<string, bool, string[]> Pick { get; init; }
     public required Func<List<Drive>> Drives { get; init; }
@@ -52,6 +53,7 @@ public sealed class Env
             Downloads = DownloadsFolder(),
             JournalPath = Path.Combine(Path.GetDirectoryName(ProfileStore.DefaultPath)!, "dernier-rangement.json"),
             Profiles = new ProfileStore(ProfileStore.DefaultPath),
+            Settings = new Settings(Path.Combine(Path.GetDirectoryName(ProfileStore.DefaultPath)!, "reglages.json")),
             Pick = (title, several) =>
             {
                 var d = new OpenFolderDialog { Title = title, Multiselect = several };

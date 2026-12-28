@@ -29,6 +29,7 @@ public partial class DiskPage : UserControl, IScreen
     {
         this.host = host; this.env = env;
         InitializeComponent();
+        Shares.IsChecked = env.Settings.Proportions;
         List.ItemsSource = rows; rows.Changed = Refresh; clock.Tick += (_, _) => Advance();
         Refresh(); FindDrives();
     }
@@ -128,7 +129,7 @@ public partial class DiskPage : UserControl, IScreen
         if (report is { } r)
         {
             if (r.Sensitive.Count > 0) all.Add(new Section("Fichiers peut-être sensibles", "\uE7BA", "", r.Sensitive.ConvertAll(p => new Row { Title = Rel(p), Detail = "Mots de passe ou codes, d’après son nom", Path = p, Reveal = Show(p) })));
-            all.Add(new Section("Par type", "\uE80A", Say.Size(r.Total), r.Kinds.ConvertAll(k => new Row { Title = k.Name, Detail = Say.Count(k.Count, "fichier"), Size = Say.Size(k.Size), Share = r.Total > 0 ? (double)k.Size / r.Total : 0, Leads = k == r.Kinds[0] })));
+            all.Add(new Section("Par type", "\uE80A", Say.Size(r.Total), r.Kinds.ConvertAll(k => new Row { Title = k.Name, Detail = Say.Count(k.Count, "fichier"), Size = Say.Size(k.Size), Share = !env.Settings.Proportions ? null : r.Total > 0 ? (double)k.Size / r.Total : 0, Leads = k == r.Kinds[0] })));
             all.Add(new Section("Dossiers principaux", "\uE8B7", "", r.Folders.ConvertAll(f => new Row { Title = Rel(f.Path), Size = Say.Size(f.Size), Path = f.Path, Reveal = Show(f.Path) }), copies is not { Count: > 0 }));
             all.Add(new Section("Plus gros fichiers", "\uE7C3", "", r.Biggest.ConvertAll(f => new Row { Title = Path.GetFileName(f.Path), Detail = Rel(Path.GetDirectoryName(f.Path)!), Size = Say.Size(f.Size), Path = f.Path, Reveal = Show(f.Path) }), false));
         }
@@ -152,6 +153,7 @@ public partial class DiskPage : UserControl, IScreen
         // Une seule action principale : analyser, puis chercher les doublons, puis les mettre de côté.
         Analyse.Visibility = On(!reading); Stop.Visibility = On(reading); Analyse.IsEnabled = idle && ready;
         Analyse.SetResourceReference(StyleProperty, report == null ? "Primary" : typeof(Button)); Analyse.Content = report == null ? "Analyser" : "Analyser de nouveau";
+        Shares.Visibility = On(idle && report != null);
         Search.Visibility = On(report != null && !found); Aside.Visibility = On(found); Sort.Visibility = On(ready); Restore.Visibility = On(restorable);
         Aside.Content = $"Mettre {Say.Count(chosen.Count, "doublon")} de côté";
         Search.IsEnabled = Sort.IsEnabled = Restore.IsEnabled = Picker.IsEnabled = List.IsEnabled = idle; Aside.IsEnabled = idle && chosen.Count > 0; Back.IsEnabled = !Busy;
@@ -160,6 +162,7 @@ public partial class DiskPage : UserControl, IScreen
     // Actions
 
     private void OnHome(object sender, RoutedEventArgs e) => host.GoHome();
+    private void OnShares(object sender, RoutedEventArgs e) { env.Settings.Proportions = Shares.IsChecked == true; if (report != null) Fill(); }
     private void OnSort(object sender, RoutedEventArgs e) { if (place?.Path is { Length: > 0 } p) host.OpenSort(p); }
 
     private async Task Run(string title, Func<(string Title, List<string> Errors)> work)

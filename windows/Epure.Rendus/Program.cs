@@ -157,7 +157,7 @@ internal static class Program
         var programs = new List<Listed> { new("1", "Causette", "Causette Inc.", "", "x", "", 160_000_000), new("2", "Atelier Vidéo 2027", "Studio Exemple", "", "x", "", 7_900_000_000), new("3", "Hadès", "Studio Jeu", "", "steam://uninstall/1", "", 0), new("4", "Microsoft Visual C++ 2013 Redistributable (x64)", "Microsoft Corporation", "", "x", "", 21_000_000) };
         var env = new Env
         {
-            Downloads = downloads, JournalPath = Path.Combine(tmp, "données", "dernier-rangement.json"), Profiles = new ProfileStore(Path.Combine(tmp, "données", "profils.json")),
+            Downloads = downloads, JournalPath = Path.Combine(tmp, "données", "dernier-rangement.json"), Profiles = new ProfileStore(Path.Combine(tmp, "données", "profils.json")), Settings = new Settings(Path.Combine(tmp, "données", "reglages.json")),
             Pick = (_, _) => pick, Drives = () => [new Drive(disk, "Mon disque (E:)", 200_000_000)], SystemDrive = () => (494L << 30, 117L << 30), Reveal = p => revealed = p,
             Cleaner = new Cleaner(Path.Combine(profile, "Local"), Path.Combine(profile, "Roaming"), Path.Combine(profile, "Local", "Temp"), Path.Combine(profile, "Windows"), bin), OpenStorage = () => opened = true,
             Installed = () => [.. programs], StartUninstaller = e => { if (refusal == null) started.Add(e.Name); return refusal; }, OpenApps = () => store = true,
@@ -219,6 +219,8 @@ internal static class Program
         Click("Disque dur"); Check(Until(() => Shows("Mon disque (E:)") && Shows("Prêt à analyser")), "disque proposé"); Photo("disque");
         app.UseTheme(true); Photo("disque"); app.UseTheme(false);
         var full = Tree(disk); Click("Analyser"); Check(Until(() => Shows("Par type") && Shows("Fichiers peut-être sensibles")), "contenu du disque"); Photo("disque-contenu"); app.UseTheme(true); Photo("disque-contenu"); app.UseTheme(false);
+        bool Barred() => Lines().Any(r => r.Share != null); var shares = Named<CheckBox>("Shares"); void Flip() { ((IToggleProvider)new CheckBoxAutomationPeer(shares).GetPattern(PatternInterface.Toggle)).Toggle(); shares.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); Wait(0.3); }
+        Check(Barred() && shares.IsChecked == true, "proportions montrées au départ"); Flip(); Check(!Barred() && !new Settings(Path.Combine(tmp, "données", "reglages.json")).Proportions, "option décochée : barres cachées, choix retenu"); Photo("disque-sans-proportions"); Flip(); Check(Barred(), "option recochée");
         Click("Chercher les doublons"); Check(Until(() => Shows("3 doublons cochés")) && Shows("Identique à : Projet court-métrage › rush 01.mov"), "doublons trouvés, projet et Fournées épargnés"); Photo("doublons");
         app.UseTheme(true); Photo("doublons"); app.UseTheme(false);
         Click("Mettre 3 doublons de côté"); Until(() => SheetOpen); Photo("doublons-question"); Answer("Mettre 3 doublons de côté ?", "Mettre de côté"); Until(() => Shows("3 doublons mis de côté"));
