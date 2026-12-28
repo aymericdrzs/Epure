@@ -3,6 +3,7 @@
 Toutes les fonctions prévues sont là. Elle n’est pas encore en 1.0, car elle n’a servi que sur peu de PC : chaque version est contrôlée sur les machines Windows de GitHub.
 
 **Elle fait** : ranger Téléchargements ou un autre dossier, analyser un disque dur, mettre ses doublons de côté, nettoyer la corbeille, les caches et les fichiers temporaires, désinstaller un logiciel et retirer ses restes.
+
 **Elle ne fait pas** : désinstaller les apps du Microsoft Store. Seuls « Nettoyer » et « Désinstaller » suppriment des fichiers, et seulement ce que vous choisissez.
 
 ## Lancer l'app
@@ -32,7 +33,7 @@ L'annulation ne concerne que le dernier rangement, et seulement sur le PC où il
 - **L'empreinte** : `Get-FileHash Epure-installation.exe` dans PowerShell doit donner la valeur écrite dans `SHA256.txt`.
 - **Un antivirus** analyse le fichier `.exe`, pas le code. Vous pouvez l'envoyer sur virustotal.com. Comme l'app n'est pas signée, une fausse alerte reste possible.
 
-## Ce qu’il est utile de signaler
+## Points à signaler
 
 - Les textes et les boutons sont-ils nets et entiers, surtout si l'affichage est agrandi (125 %, 150 %) ?
 - Le disque externe apparaît-il, et son analyse va-t-elle au bout ?

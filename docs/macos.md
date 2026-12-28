@@ -20,35 +20,41 @@ Sans Terminal : téléchargez [Epure.dmg](https://github.com/aymericdrzs/Epure/r
 
 macOS masque la corbeille, les sauvegardes d'iPhone et d'autres dossiers. Pour les mesurer, activez Épure dans Réglages Système > Confidentialité et sécurité > Accès complet au disque, puis rouvrez l'app. Après une mise à jour, retirez Épure de cette liste et ajoutez-la à nouveau.
 
-## Ce qu'elle trouve
+## Catégories analysées
 
 | Catégorie | Suppression |
 |---|---|
-| Corbeille, caches, journaux | Sans risque, recréés au besoin |
+| Corbeille | Effacement définitif |
+| Caches, journaux | Sans risque, recréés au besoin |
 | Résidus d'applications désinstallées | À vérifier |
 | Sauvegardes d'iPhone et d'iPad | À vérifier |
 | Jeux Steam, gros fichiers et dossiers | À vérifier |
 | Données système et des apps installées | Affichées seulement |
 
-Chaque suppression propose la corbeille ou la suppression définitive. Les résidus sont une estimation : ceux qui peuvent contenir des sauvegardes de jeu ne sont jamais cochés en masse.
+Vider la corbeille est définitif. Pour le reste, vous choisissez entre la corbeille et la suppression définitive. Les résidus sont une estimation : ceux qui peuvent contenir des sauvegardes de jeu ne sont jamais cochés en masse.
 
 ## Ranger Téléchargements
 
 Le menu Rangement trie Téléchargements, ou un autre dossier, par type et par date d'ajout : typographies, films, fonds d'écran, memes, documents importants, etc.
 
-- Des profils au choix, un pour Téléchargements et un pour les disques :
+Vous réglez :
+
+- Le profil, un pour Téléchargements et un pour les disques :
   - **Épure** : dossiers par type et mots-clés
   - **Études et création** : un disque complet et numéroté, de l'école aux loisirs en passant par le portfolio, les papiers, les photos et les ressources
   - **Bureautique : année, mois** et **année, mois, semaine** : les documents de bureau classés selon la date écrite dans leur nom, sinon leur dernière modification
-  - **Copie d'un disque** : reprend l'arborescence d'un ou plusieurs disques sur trois niveaux, y range par nom et par type, et laisse en place ce qui n'y a pas sa place
-- Un bouton pour créer d'avance tous les dossiers d'un profil sur un disque neuf
-- Les profils restent sur votre Mac, dans `~/Library/Application Support/Épure/profils.json`
-- Les cartes photo (DCIM, « Fournée »…) ne sont jamais déplacées
-- Une arborescence modifiable : dossiers, sous-dossiers, types de fichiers et mots-clés, cherchés dans le nom et le site d'origine
-- Un aperçu avant tout déplacement, où l'on décoche ce qui doit rester en place
+  - **Copie d'un disque** : reprend l'arborescence d'un ou plusieurs disques sur trois niveaux, y range par nom et par type, et ne touche pas au reste
+- L'arborescence du profil : dossiers, sous-dossiers, types de fichiers et mots-clés, cherchés dans le nom et le site d'origine
+- Les dossiers vides : un bouton les crée tous d'avance, pour un disque neuf
+- Ce qui bouge : l'aperçu permet de décocher ce qui doit rester en place
+- En option, le rangement de Téléchargements à chaque ouverture d'Épure, sans aperçu
+
+Dans tous les cas :
+
 - Rien n'est supprimé ni remplacé, et le dernier rangement peut être annulé
 - Les dossiers sont déplacés entiers ; seul le premier niveau est trié
-- En option, Téléchargements est rangé à chaque ouverture d'Épure, sans processus en arrière-plan
+- Les cartes photo (DCIM, « Fournée »…) ne sont jamais déplacées
+- Les profils restent sur votre Mac, dans `~/Library/Application Support/Épure/profils.json`
 
 ## Épurer Téléchargements
 
