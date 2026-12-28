@@ -216,6 +216,7 @@
             <Button x:Name="Reveal" Grid.Column="6" Style="{StaticResource Link}" Padding="6" Margin="0" Command="{Binding Reveal}" ToolTip="Afficher dans l’Explorateur" AutomationProperties.Name="Afficher dans l’Explorateur">
                 <TextBlock Text="&#xE721;" FontFamily="{StaticResource Symbols}" FontSize="12" Foreground="{DynamicResource Faint}"/>
             </Button>
+            <Button x:Name="Do" Grid.Column="4" VerticalAlignment="Center" Style="{StaticResource Small}" Content="{Binding DoText}" Command="{Binding Do}"/>
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsHeader}" Value="True">
@@ -227,6 +228,7 @@
             <DataTrigger Binding="{Binding Expanded}" Value="False"><Setter TargetName="Arrow" Property="Text" Value="&#xE76C;"/></DataTrigger>
             <DataTrigger Binding="{Binding Checkable}" Value="False"><Setter TargetName="Check" Property="Visibility" Value="Hidden"/></DataTrigger>
             <DataTrigger Binding="{Binding Path}" Value="{x:Null}"><Setter TargetName="Reveal" Property="Visibility" Value="Hidden"/></DataTrigger>
+            <DataTrigger Binding="{Binding Do}" Value="{x:Null}"><Setter TargetName="Do" Property="Visibility" Value="Collapsed"/></DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
 

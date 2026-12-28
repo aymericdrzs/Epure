@@ -69,9 +69,9 @@ public sealed class Cleaner
     // Lecture d'un dossier
 
     /// <summary>Un élément et tout son contenu. `Sound` est faux s'il contient un lien ou une zone illisible : on n'y touche pas.</summary>
-    private sealed record Unit(List<FileInfo> Files, List<string> Folders, long Size, DateTime Newest, bool Sound);
+    internal sealed record Unit(List<FileInfo> Files, List<string> Folders, long Size, DateTime Newest, bool Sound);
 
-    private static Unit Look(string path, CancellationToken stop = default)
+    internal static Unit Look(string path, CancellationToken stop = default)
     {
         var files = new List<FileInfo>(); var folders = new List<string>(); long size = 0; var newest = DateTime.MinValue; var sound = true;
         void See(FileSystemInfo i)
@@ -105,7 +105,7 @@ public sealed class Cleaner
 
     private static bool Old(Unit u) => DateTime.UtcNow - u.Newest > Age;
 
-    private static bool InUse(FileInfo f)
+    internal static bool InUse(FileInfo f)
     {
         try { using var _ = new FileStream(f.FullName, FileMode.Open, f.IsReadOnly ? FileAccess.Read : FileAccess.ReadWrite, FileShare.None); return false; }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return false; }

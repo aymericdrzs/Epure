@@ -10,7 +10,7 @@ Directory.CreateDirectory(tmp);
 try
 {
     foreach (var (name, test) in new (string, Action<string>)[]
-             { ("commun", Shared.Run), ("tri", Sorting.Run), ("profils", Profiles.Run), ("doublons", Copies.Run), ("nettoyage", Cleaning.Run), ("windows", WindowsOnly.Run) })
+             { ("commun", Shared.Run), ("tri", Sorting.Run), ("profils", Profiles.Run), ("doublons", Copies.Run), ("nettoyage", Cleaning.Run), ("désinstallation", Uninstalling.Run), ("windows", WindowsOnly.Run) })
         try { test(Path.Combine(tmp, name)); }
         catch (Exception e) { T.Check(false, $"{name} : arrêt inattendu, {e.GetType().Name} : {e.Message} {e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("Epure"))?.Trim()}"); }
 }

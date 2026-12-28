@@ -26,6 +26,9 @@ public sealed class Row : INotifyPropertyChanged
     public string Glyph { get; init; } = "";
     public string? Path { get; init; }
     public ICommand? Reveal { get; init; }
+    /// <summary>Action propre à la ligne, avec son bouton.</summary>
+    public ICommand? Do { get; init; }
+    public string DoText { get; init; } = "";
     public ICommand? Flip { get; internal set; }
     internal Section? Of;
     /// <summary>Prévient le modèle quand l'utilisateur coche ou décoche.</summary>

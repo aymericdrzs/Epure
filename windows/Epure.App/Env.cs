@@ -22,6 +22,12 @@ public sealed class Env
     public required Cleaner Cleaner { get; init; }
     /// <summary>Ouvre les réglages de stockage de Windows.</summary>
     public required Action OpenStorage { get; init; }
+    public required Func<List<Listed>> Installed { get; init; }
+    public required Leftovers Leftovers { get; init; }
+    /// <summary>Ouvre le désinstalleur ; renvoie la raison s’il ne s’ouvre pas.</summary>
+    public required Func<Listed, string?> StartUninstaller { get; init; }
+    /// <summary>Ouvre la liste des apps dans les réglages de Windows.</summary>
+    public required Action OpenApps { get; init; }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
     private static extern void SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
@@ -58,6 +64,8 @@ public sealed class Env
             Reveal = p => Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{p}\""))?.Dispose(),
             Cleaner = Cleaner.Real(),
             OpenStorage = () => Process.Start(new ProcessStartInfo("ms-settings:storagesense") { UseShellExecute = true })?.Dispose(),
+            Installed = Programs.Installed, Leftovers = Leftovers.Real(), StartUninstaller = Programs.Start,
+            OpenApps = () => Process.Start(new ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true })?.Dispose(),
         };
     }
 

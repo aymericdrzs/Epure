@@ -1,0 +1,22 @@
+<UserControl x:Class="Epure.Ui.RemovePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="clr-namespace:Epure.Ui">
+    <Grid Margin="22,16,14,20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Button x:Name="Back" Style="{StaticResource Link}" HorizontalAlignment="Left" VerticalAlignment="Top" Click="OnHome" AutomationProperties.Name="Accueil">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE76B;" FontFamily="{StaticResource Symbols}" FontSize="10" VerticalAlignment="Center" Margin="0,1,6,0"/><TextBlock Text="Accueil"/></StackPanel>
+        </Button>
+        <StackPanel Margin="110,0">
+            <TextBlock x:Name="Headline" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="Note" Style="{StaticResource PageNote}" Margin="0,4,0,6"/>
+        </StackPanel>
+        <ListBox x:Name="List" Grid.Row="1" Style="{StaticResource Rows}" Margin="0,8,0,0" AutomationProperties.Name="Logiciels"/>
+        <StackPanel x:Name="Empty" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Width="420">
+            <TextBlock Text="&#xE71D;" FontFamily="{StaticResource Symbols}" FontSize="50" Foreground="{DynamicResource Green}" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="Advice" Style="{StaticResource PageNote}" Margin="0,14,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+            <Button x:Name="Store" Content="Apps du Microsoft Store" Click="OnStore"/>
+            <Button x:Name="Quit" Click="OnQuit"/>
+            <Button x:Name="Go" Style="{StaticResource Primary}" Click="OnClean"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

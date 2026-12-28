@@ -101,7 +101,7 @@ public partial class CleanPage : UserControl, IScreen
     }
 
     /// <summary>La corbeille de Windows veut un fil à elle, d'un type que Task.Run ne fournit pas.</summary>
-    private static Task<CleanResult> Work(Func<CleanResult> work)
+    internal static Task<CleanResult> Work(Func<CleanResult> work)
     {
         var done = new TaskCompletionSource<CleanResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         var t = new Thread(() => { try { done.SetResult(work()); } catch (Exception e) { done.SetException(e); } }) { IsBackground = true };

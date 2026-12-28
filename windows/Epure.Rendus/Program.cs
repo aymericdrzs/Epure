@@ -153,11 +153,15 @@ internal static class Program
         Put(profile, chrome + "Cache/Cache_Data/f_1", 22_000_000); Put(profile, chrome + "Code Cache/js/1", 8_000_000); Put(profile, chrome + "Login Data", 400); Put(profile, "Roaming/discord/Cache/Cache_Data/1", 96_000_000); Put(profile, "Local/NVIDIA/DXCache/1.nvph", 64_000_000);
         Put(profile, "Local/Temp/vieux.tmp", 28_000_000, 7, "2026-01-05"); File.SetCreationTime(Path.Combine(profile, "Local", "Temp", "vieux.tmp"), new DateTime(2026, 1, 5)); Put(profile, "Local/Temp/neuf.tmp", 3_000_000); Put(profile, "Local/CrashDumps/jeu.dmp", 12_000_000); Put(profile, "Windows/Temp/x.log", 40_000_000);
         string? revealed = null; string[] pick = [];
+        var store = false; string? refusal = null; var started = new List<string>();
+        var programs = new List<Listed> { new("1", "Causette", "Causette Inc.", "", "x", "", 160_000_000), new("2", "Atelier Vidéo 2027", "Studio Exemple", "", "x", "", 7_900_000_000), new("3", "Hadès", "Studio Jeu", "", "steam://uninstall/1", "", 0), new("4", "Microsoft Visual C++ 2013 Redistributable (x64)", "Microsoft Corporation", "", "x", "", 21_000_000) };
         var env = new Env
         {
             Downloads = downloads, JournalPath = Path.Combine(tmp, "données", "dernier-rangement.json"), Profiles = new ProfileStore(Path.Combine(tmp, "données", "profils.json")),
             Pick = (_, _) => pick, Drives = () => [new Drive(disk, "Mon disque (E:)", 200_000_000)], SystemDrive = () => (494L << 30, 117L << 30), Reveal = p => revealed = p,
             Cleaner = new Cleaner(Path.Combine(profile, "Local"), Path.Combine(profile, "Roaming"), Path.Combine(profile, "Local", "Temp"), Path.Combine(profile, "Windows"), bin), OpenStorage = () => opened = true,
+            Installed = () => [.. programs], StartUninstaller = e => { if (refusal == null) started.Add(e.Name); return refusal; }, OpenApps = () => store = true,
+            Leftovers = new Leftovers(Path.Combine(profile, "Local"), Path.Combine(profile, "Roaming"), Path.Combine(profile, "Moi"), Path.Combine(profile, "Moi", "Documents"), [], bin, () => [.. programs]),
         };
         app.UseTheme(false); window = new MainWindow(env); window.Show(); Wait(0.6);
 
@@ -236,6 +240,23 @@ internal static class Program
         Check(Until(() => Shows("peuvent être libérés") && !Shows("Google Chrome")), "liste relue"); Tick("Contenu de la corbeille"); Click("Nettoyer 1"); Until(() => SheetOpen); Photo("nettoyer-corbeille"); Answer("Vider la corbeille ?", "Vider"); Answer("libérés", "OK");
         Check(bin.Held == 0 && bin.Sent.Count == 0, "corbeille vidée");
         Until(() => Shows("discord")); Tick("discord"); Click("Nettoyer 9"); Answer("Nettoyer", "Corbeille"); Answer("retirés", "OK"); Check(bin.Sent.SequenceEqual(["Cache"]), "envoi à la corbeille"); Until(() => Shows("peuvent être libérés")); Click("Accueil");
+
+        // Désinstallation
+        foreach (var f in new[] { "Local/Causette/cache.bin", "Roaming/Causette/réglages.json" }) Put(profile, f, 9_000_000); Put(profile, "Moi/Documents/Causette/lettre.docx", 20_000);
+        Click("Désinstaller"); Check(Until(() => Shows("3 logiciels, du plus lourd")) && Shows("Causette") && Shows("Composants partagés"), "liste des logiciels"); Photo("desinstaller"); app.UseTheme(true); Photo("desinstaller"); app.UseTheme(false);
+        Check(Lines().Where(r => !r.IsHeader).Select(r => r.Title).SequenceEqual(["Atelier Vidéo 2027", "Causette", "Hadès"]) && Lines().Where(r => !r.IsHeader).All(r => r.Do != null), "du plus lourd au plus léger, composants repliés");
+        Click("Apps du Microsoft Store"); Check(store, "réglages des apps de Windows");
+        void Uninstall(string n) { Lines().Find(r => r.Title == n)!.Do!.Execute(null); Until(() => SheetOpen); }
+        Uninstall("Causette"); Photo("desinstaller-question"); Answer("Désinstaller Causette ?", "Annuler"); Check(started.Count == 0, "« Annuler » n'ouvre rien");
+        refusal = "Vous avez refusé l’autorisation demandée par Windows."; Uninstall("Causette"); Answer("Désinstaller Causette ?", "Désinstaller"); Answer("La désinstallation n’a pas commencé", "OK"); Check(Shows("3 logiciels"), "refus expliqué, retour à la liste"); refusal = null;
+        Uninstall("Causette"); Answer("Désinstaller Causette ?", "Désinstaller"); Check(started.SequenceEqual(["Causette"]) && Shows("Désinstallation en cours"), "désinstalleur ouvert"); Wait(1.5); Check(Shows("Désinstallation en cours"), "Épure attend la fin"); Photo("desinstaller-attente");
+        Click("Ne plus attendre"); Check(Until(() => Shows("3 logiciels")), "désinstallation abandonnée : retour à la liste");
+        Uninstall("Causette"); Answer("Désinstaller Causette ?", "Désinstaller"); programs.RemoveAll(p => p.Name == "Causette");
+        Check(Until(() => Shows("Voici ce qui reste")) && Shows("À vérifier vous-même") && Lines().TrueForAll(r => r.State != true), "restes trouvés, rien de coché");
+        var box2 = Seen<CheckBox>().First(c => c.DataContext is Row { IsHeader: true }); ((IToggleProvider)new CheckBoxAutomationPeer(box2).GetPattern(PatternInterface.Toggle)).Toggle(); Wait(0.2); Photo("desinstaller-restes");
+        bin.Sent.Clear(); Click("Mettre 17,2 Mo"); Until(() => SheetOpen); Photo("desinstaller-corbeille"); Answer("Mettre 2 dossiers à la corbeille ?", "Corbeille"); Answer("17,2 Mo retirés", "OK");
+        Check(bin.Sent.SequenceEqual(["Causette", "Causette"]) && File.Exists(Path.Combine(profile, "Moi", "Documents", "Causette", "lettre.docx")), "restes à la corbeille, documents gardés");
+        Click("Revenir à la liste"); Check(Until(() => Shows("2 logiciels, du plus lourd")), "liste relue"); Click("Accueil");
 
         // Petite fenêtre, puis fermeture
         window.Width = window.MinWidth; window.Height = window.MinHeight; Wait(0.3); Photo("accueil-petit"); Click("Ranger Téléchargements"); Until(() => Shows("éléments à ranger")); Click("Modifier ce profil"); Photo("ranger-petit");

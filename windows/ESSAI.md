@@ -1,7 +1,7 @@
 Version d'essai d'Épure pour Windows 10 et 11 (64 bits). Un seul fichier, rien à installer. Elle a été testée sur les machines Windows de GitHub, pas encore sur un vrai PC.
 
-**Elle fait** : ranger Téléchargements ou un autre dossier, analyser un disque dur, mettre ses doublons de côté, nettoyer la corbeille, les caches et les fichiers temporaires.
-**Elle ne fait pas encore** : la désinstallation. Seul « Nettoyer » supprime des fichiers, et seulement ce que vous cochez.
+**Elle fait** : ranger Téléchargements ou un autre dossier, analyser un disque dur, mettre ses doublons de côté, nettoyer la corbeille, les caches et les fichiers temporaires, désinstaller un logiciel et retirer ses restes.
+**Elle ne fait pas** : désinstaller les apps du Microsoft Store. Seuls « Nettoyer » et « Désinstaller » suppriment des fichiers, et seulement ce que vous choisissez.
 
 ## Lancer l'app
 
@@ -16,7 +16,8 @@ Version d'essai d'Épure pour Windows 10 et 11 (64 bits). Un seul fichier, rien 
 3. « Annuler le dernier rangement » : tout doit revenir comme avant.
 4. Branchez un disque externe : « Disque dur », puis « Analyser ». L'analyse ne fait que lire.
 5. « Nettoyer » : cochez une seule app, fermez-la, puis choisissez « Corbeille » pour pouvoir revenir en arrière.
-6. Passez à Téléchargements seulement si tout s’est bien passé.
+6. « Désinstaller » : commencez par un logiciel dont vous n’avez plus besoin.
+7. Passez à Téléchargements seulement si tout s’est bien passé.
 
 L'annulation ne concerne que le dernier rangement, et seulement sur le PC où il a été fait.
 

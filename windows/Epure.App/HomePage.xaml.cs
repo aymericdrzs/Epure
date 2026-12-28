@@ -28,4 +28,5 @@ public partial class HomePage : UserControl
     private void OnFolder(object sender, RoutedEventArgs e) => host.PickAndSort();
     private void OnDisk(object sender, RoutedEventArgs e) => host.OpenDisk();
     private void OnClean(object sender, RoutedEventArgs e) => host.OpenClean();
+    private void OnRemove(object sender, RoutedEventArgs e) => host.OpenRemove();
 }

@@ -11,7 +11,7 @@ L'app s'ouvre et range déjà, mais elle n'a pas encore été essayée sur un vr
 | 1. Rangement, profils, doublons | fait, testé sur les machines Windows de GitHub |
 | 2. Interface : accueil, rangement, disque et doublons | fait, testée par clics sur GitHub |
 | 3. Nettoyage : corbeille, caches et fichiers temporaires | fait, testé sur de faux fichiers |
-| 4. Désinstallation des logiciels et de leurs restes | à faire |
+| 4. Désinstallation des logiciels et de leurs restes | fait, testé avec de faux logiciels |
 | 5. Installateur | à faire |
 
 - `Epure.Core` : le moteur (C#, .NET 10), sans dépendance
@@ -38,6 +38,16 @@ Google Drive, qui se présente comme un disque, n'est jamais proposé : y dépla
 - Un dossier de cache part en entier, ou reste en entier si l’app est ouverte
 - Mots de passe, cookies, historique, favoris et données hors ligne des sites (`CacheStorage`) : jamais touchés
 - Ce qui demande les droits administrateur est montré, avec un bouton vers les réglages de Windows
+
+## Désinstallation
+
+Épure ouvre le désinstalleur du logiciel (`Programs.cs`), attend qu’il disparaisse de la liste de Windows, puis cherche ses restes (`Leftovers.cs`).
+
+- Les restes sont reconnus par leur nom exact ; ce qu’un autre logiciel installé peut utiliser n’est jamais proposé
+- Rien n’est coché d’avance, et tout va à la corbeille
+- Sauvegardes de jeu possibles, documents et dossiers hors du profil : seulement signalés
+- Visual C++, .NET et les pilotes sont listés sans bouton
+- Pas de date de dernière ouverture : Windows ne la tient pas toujours à jour
 
 ## Même rangement que sur Mac
 
