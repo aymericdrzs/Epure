@@ -85,5 +85,13 @@ internal static class Uninstalling
             T.Check(trouble == null && real.IsGone(fake!), "désinstalleur lancé, disparition constatée " + trouble);
         }
         finally { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(key, false); }
+        // Épure installée ne se propose pas elle-même. Une vraie installation n'est jamais touchée.
+        var self = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Programs.Self; bool real0; using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(self)) real0 = k != null;
+        try
+        {
+            if (!real0) using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(self)) { k.SetValue("DisplayName", "Épure"); k.SetValue("UninstallString", "unins000.exe"); }
+            T.Check(!Programs.Installed().Exists(e => e.Id.EndsWith(Programs.Self)), "Épure absente de sa propre liste");
+        }
+        finally { if (!real0) Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(self, false); }
     }
 }

@@ -1,12 +1,13 @@
-Version d'essai d'Épure pour Windows 10 et 11 (64 bits). Un seul fichier, rien à installer. Elle a été testée sur les machines Windows de GitHub, pas encore sur un vrai PC.
+Version d'essai d'Épure pour Windows 10 et 11 (64 bits). Deux fichiers au choix : `Epure-installation.exe` l’installe dans le menu Démarrer, `Epure-essai.exe` s’ouvre sans installation. Elle est testée sur les machines Windows de GitHub, et a été ouverte sur un seul vrai PC.
 
 **Elle fait** : ranger Téléchargements ou un autre dossier, analyser un disque dur, mettre ses doublons de côté, nettoyer la corbeille, les caches et les fichiers temporaires, désinstaller un logiciel et retirer ses restes.
 **Elle ne fait pas** : désinstaller les apps du Microsoft Store. Seuls « Nettoyer » et « Désinstaller » suppriment des fichiers, et seulement ce que vous choisissez.
 
 ## Lancer l'app
 
-1. Copiez `Epure-essai.exe` sur la clé USB, puis de la clé sur le Bureau du PC.
-2. Double-cliquez dessus. La première ouverture prend quelques secondes.
+1. Pour l’installer : ouvrez `Epure-installation.exe`, puis Épure depuis le menu Démarrer. Aucun mot de passe administrateur n’est demandé. Pour une mise à jour, ouvrez simplement le nouvel installateur.
+   Sans installation : copiez `Epure-essai.exe` sur le Bureau, au besoin avec une clé USB.
+2. La première ouverture prend quelques secondes.
 3. L'app n'est pas signée. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ». S'il ne propose pas ce choix, arrêtez-vous là : ne désactivez aucune protection.
 
 ## Essayer sans risque
@@ -29,7 +30,9 @@ L'annulation ne concerne que le dernier rangement, et seulement sur le PC où il
 
 ## Effacer l'app du PC
 
-Supprimez `Epure-essai.exe`, puis ces deux dossiers (touches Windows + R pour coller l'adresse) :
+Si vous l’avez installée : Paramètres de Windows > Applications > Épure > Désinstaller. Épure demande alors s’il faut aussi effacer vos profils.
+
+Sans installation : supprimez `Epure-essai.exe`, puis ces deux dossiers (touches Windows + R pour coller l'adresse) :
 
 - `%APPDATA%\Épure` : vos profils et le journal d'annulation
 - `%TEMP%\.net\Epure-essai` : fichiers de travail

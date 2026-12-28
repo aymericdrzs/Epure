@@ -12,7 +12,7 @@ L'app s'ouvre et range déjà, mais elle n'a pas encore été essayée sur un vr
 | 2. Interface : accueil, rangement, disque et doublons | fait, testée par clics sur GitHub |
 | 3. Nettoyage : corbeille, caches et fichiers temporaires | fait, testé sur de faux fichiers |
 | 4. Désinstallation des logiciels et de leurs restes | fait, testé avec de faux logiciels |
-| 5. Installateur | à faire |
+| 5. Installateur | fait, installé, mis à jour et retiré à chaque envoi |
 
 - `Epure.Core` : le moteur (C#, .NET 10), sans dépendance
 - `Epure.App` : l'app (WPF), une seule fenêtre, clair et sombre
@@ -24,6 +24,7 @@ dotnet run --project windows/Epure.App
 dotnet run --project windows/Epure.Tests
 dotnet run --project windows/Epure.Rendus -- rendus
 dotnet publish windows/Epure.App -c Release -p:Essai=true -o essai   # le fichier unique
+windows\installateur\construire.ps1                                   # Epure-installation.exe, avec Inno Setup 6
 ```
 
 À chaque envoi, GitHub range les images de tous les écrans dans la branche `rendus-windows`, et essaie le fichier unique depuis une fausse clé USB. Un nom `essai-windows-2` posé sur un envoi (`git tag`) publie ce fichier, seulement si tout passe.
@@ -48,6 +49,10 @@ Google Drive, qui se présente comme un disque, n'est jamais proposé : y dépla
 - Sauvegardes de jeu possibles, documents et dossiers hors du profil : seulement signalés
 - Visual C++, .NET et les pilotes sont listés sans bouton
 - Pas de date de dernière ouverture : Windows ne la tient pas toujours à jour
+
+## Installateur
+
+`installateur/Epure.iss` installe Épure pour le compte en cours, sans mot de passe administrateur. Son `AppId` ne doit jamais changer : une nouvelle version remplace alors l’ancienne. Au retrait, les profils restent, sauf si on demande de les effacer. `essai.ps1` vérifie tout cela.
 
 ## Même rangement que sur Mac
 

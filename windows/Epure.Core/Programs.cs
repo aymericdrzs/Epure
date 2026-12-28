@@ -15,6 +15,9 @@ public sealed record Software(Listed Listed, ProgramKind Kind, string? Folder, l
 /// <summary>Liste des logiciels et lancement de leur désinstalleur. Ne supprime rien.</summary>
 public static partial class Programs
 {
+    /// <summary>Déclaration d’Épure par son installateur (AppId dans Epure.iss) : elle ne se propose pas elle-même.</summary>
+    public const string Self = "{8D2B6E0C-3B0F-4C57-9E43-6A1F0C5D7E21}_is1";
+
     // Lecture
 
     public static List<Listed> Installed()
@@ -23,7 +26,7 @@ public static partial class Programs
         foreach (var (hive, view, tag) in new[] { (RegistryHive.LocalMachine, RegistryView.Registry64, "M64"), (RegistryHive.LocalMachine, RegistryView.Registry32, "M32"), (RegistryHive.CurrentUser, RegistryView.Default, "U") })
         {
             using var root = RegistryKey.OpenBaseKey(hive, view); using var list = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
-            foreach (var n in list?.GetSubKeyNames() ?? [])
+            foreach (var n in (list?.GetSubKeyNames() ?? []).Where(n => n != Self))
                 try
                 {
                     using var k = list!.OpenSubKey(n); if (k == null) continue;

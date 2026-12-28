@@ -71,9 +71,31 @@ jobs:
           name: epure-essai
           path: essai/Epure-essai.exe
 
-  # Un nom « essai-windows-… » posé sur un envoi publie le fichier, seulement si tout passe.
+  # L'installateur : installé, mis à jour puis retiré pour de vrai.
+  installateur:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          windows/installateur/construire.ps1 -Rapide -Version 0.0.1 -Sortie "$env:RUNNER_TEMP\ancien"
+          windows/installateur/construire.ps1 -SansCompiler -Sortie installateur
+      - shell: pwsh
+        timeout-minutes: 3
+        run: windows/installateur/essai.ps1 -Ancien "$env:RUNNER_TEMP\ancien\Epure-installation.exe" -Nouveau installateur\Epure-installation.exe
+      - uses: actions/upload-artifact@v6
+        with:
+          name: epure-installation
+          path: installateur/Epure-installation.exe
+
+  # Un nom « essai-windows-… » posé sur un envoi publie les deux fichiers, seulement si tout passe.
   publier:
-    needs: [tests, interface, fichier-unique]
+    needs: [tests, interface, fichier-unique, installateur]
     if: startsWith(github.ref, 'refs/tags/essai-windows-')
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -84,9 +106,12 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: epure-essai
+      - uses: actions/download-artifact@v7
+        with:
+          name: epure-installation
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Epure-essai.exe --verify-tag --prerelease --title "Épure pour Windows, essai ${GITHUB_REF_NAME##*-}" --notes-file windows/ESSAI.md
+        run: gh release create "$GITHUB_REF_NAME" Epure-installation.exe Epure-essai.exe --verify-tag --prerelease --title "Épure pour Windows, essai ${GITHUB_REF_NAME##*-}" --notes-file windows/ESSAI.md
 
   # Range les images dans la branche « rendus-windows », visibles sans compte.
   images:

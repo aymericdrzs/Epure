@@ -91,7 +91,7 @@ Le menu Rangement > Analyser un disque dur montre ce que contient un disque exte
 
 ## Version Windows
 
-En cours d'écriture : le rangement, les doublons, le nettoyage et la désinstallation fonctionnent. Un [fichier d'essai](https://github.com/aymericdrzs/Epure/releases) est disponible, sans rien à installer ([mode d'emploi](windows/ESSAI.md)). Voir [windows](windows/README.md).
+En cours d'écriture : le rangement, les doublons, le nettoyage et la désinstallation fonctionnent. Un [fichier d'essai](https://github.com/aymericdrzs/Epure/releases) est disponible, avec ou sans installation ([mode d'emploi](windows/ESSAI.md)). Voir [windows](windows/README.md).
 
 ## Développement
 
