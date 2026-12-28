@@ -1,4 +1,4 @@
-Version d'essai d'Épure pour Windows 10 et 11 (64 bits). Deux fichiers au choix : `Epure-installation.exe` l’installe dans le menu Démarrer, `Epure-essai.exe` s’ouvre sans installation. Elle est testée sur les machines Windows de GitHub, et a été ouverte sur un seul vrai PC.
+Version d'essai d'Épure pour Windows 10 et 11 (64 bits). Deux fichiers au choix : `Epure-installation.exe` l’installe dans le menu Démarrer, `Epure-essai.exe` s’ouvre sans installation. Elle est testée sur les machines Windows de GitHub, et essayée sur un seul vrai PC.
 
 **Elle fait** : ranger Téléchargements ou un autre dossier, analyser un disque dur, mettre ses doublons de côté, nettoyer la corbeille, les caches et les fichiers temporaires, désinstaller un logiciel et retirer ses restes.
 **Elle ne fait pas** : désinstaller les apps du Microsoft Store. Seuls « Nettoyer » et « Désinstaller » suppriment des fichiers, et seulement ce que vous choisissez.
