@@ -8,7 +8,7 @@ $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFile
 if (-not $iscc) { throw 'Inno Setup 6 est introuvable : winget install JRSoftware.InnoSetup' }
 if (-not $SansCompiler) {
     if (Test-Path $source) { Remove-Item -Recurse -Force $source }      # rien de l'ancienne version ne doit rester
-    dotnet publish $projet -c Release -r win-x64 --self-contained -p:DebugType=none -o $source -v q --nologo
+    dotnet publish $projet -c Release -r win-x64 --self-contained -o $source -v q --nologo
     if ($LASTEXITCODE) { throw 'La compilation a échoué' }
 }
 New-Item -ItemType Directory -Force $Sortie | Out-Null

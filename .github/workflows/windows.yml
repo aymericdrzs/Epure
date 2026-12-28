@@ -111,7 +111,10 @@ jobs:
           name: epure-installation
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Epure-installation.exe Epure-essai.exe --verify-tag --prerelease --title "Épure pour Windows, essai ${GITHUB_REF_NAME##*-}" --notes-file windows/ESSAI.md
+        run: |
+          sha256sum Epure-installation.exe Epure-essai.exe > SHA256.txt
+          git archive --format=zip --prefix=Epure/ -o Epure-code-source.zip HEAD
+          gh release create "$GITHUB_REF_NAME" Epure-installation.exe Epure-essai.exe Epure-code-source.zip SHA256.txt --verify-tag --prerelease --title "Épure pour Windows, essai ${GITHUB_REF_NAME##*-}" --notes-file windows/ESSAI.md
 
   # Range les images dans la branche « rendus-windows », visibles sans compte.
   images:

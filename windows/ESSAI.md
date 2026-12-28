@@ -22,6 +22,14 @@ Version d'essai d'Épure pour Windows 10 et 11 (64 bits). Deux fichiers au choix
 
 L'annulation ne concerne que le dernier rangement, et seulement sur le PC où il a été fait.
 
+## Vérifier l'app
+
+- **Le code** : il est public en entier. `Epure-code-source.zip` contient exactement celui de cette version, en texte lisible.
+- **Dans l'app** : rien n'est masqué ni brouillé. Le code d'Épure est aussi inclus dans l'app : un outil comme ILSpy l'ouvre et le compare.
+- **La fabrication** : les deux fichiers sont fabriqués par GitHub à partir de ce code, avec `.github/workflows/windows.yml`. Le journal est public, dans l'onglet « Actions ».
+- **L'empreinte** : `Get-FileHash Epure-installation.exe` dans PowerShell doit donner la valeur écrite dans `SHA256.txt`.
+- **Un antivirus** analyse le fichier `.exe`, pas le code. Vous pouvez l'envoyer sur virustotal.com. Comme l'app n'est pas signée, une fausse alerte reste possible.
+
 ## Ce qu'il faut regarder
 
 - Les textes et les boutons sont-ils nets et entiers, surtout si l'affichage est agrandi (125 %, 150 %) ?

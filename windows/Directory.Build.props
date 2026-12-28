@@ -6,6 +6,10 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
-    <DebugType Condition="'$(Essai)' == 'true'">embedded</DebugType>
+    <!-- Le code source voyage, lisible, dans Epure.exe ou Epure.dll : un outil d'analyse compare l'app à son code.
+         Les chemins de l'ordinateur qui compile n'y figurent pas. -->
+    <DebugType>embedded</DebugType>
+    <EmbedAllSources>true</EmbedAllSources>
+    <PathMap>$(MSBuildThisFileDirectory)=/epure/windows/</PathMap>
   </PropertyGroup>
 </Project>
